@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>MULTI-MARKET RADAR 15M</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--panel2:#0b1727;--line:#263950;--muted:#9aabc0;--text:#edf5ff;--green:#28c99a;--red:#ff657b;--yellow:#f4c15d;--blue:#68aaff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#132844 0,#07111f 58%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:auto;padding:18px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:850;font-size:clamp(21px,4vw,30px);letter-spacing:.4px}
+.brand span{color:var(--blue)}
+.sub{color:var(--muted);margin:7px 0 15px}
+.status{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:var(--muted);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);display:inline-block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.btn,select{background:#15263c;color:var(--text);border:1px solid #304761;border-radius:10px;padding:10px 13px;font-size:14px}
+.btn.active{border-color:var(--blue);color:var(--blue)}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.tile,.card,.note{background:linear-gradient(145deg,#13243a,#0c1929);border:1px solid var(--line);border-radius:16px;padding:14px}
+.k{font-size:11px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase}
+.v{font-size:22px;font-weight:800;margin:8px 0 3px}
+.hint{font-size:12px;color:var(--muted)}
+h2{font-size:17px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.card{min-width:0}
+.cardhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.name{font-weight:800;font-size:16px}
+.ticker{color:var(--muted);font-size:11px;margin-top:4px}
+.signal{font-size:12px;font-weight:850;border-radius:8px;padding:6px 8px;white-space:nowrap;background:#263346;color:var(--muted)}
+.signal.up{background:#103d36;color:var(--green)}
+.signal.down{background:#492331;color:var(--red)}
+.price{font-size:25px;font-weight:850;margin:13px 0 3px}
+.change{font-size:12px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:13px}
+.metric{background:#0a1625;border:1px solid #1f334a;border-radius:9px;padding:8px}
+.metric b{display:block;font-size:13px;margin-top:4px}
+.metric span{font-size:10px;color:var(--muted)}
+.bar{height:6px;background:#26374b;border-radius:99px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue)}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:11px;color:var(--muted);font-size:11px}
+.note{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.55}
+.note b{color:var(--text)}
+.empty{color:var(--muted);font-size:13px;padding:18px 0}
+.err{color:var(--yellow)}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.wrap{padding:15px 12px 30px}.v{font-size:20px}}
+.predictor{margin:18px 0;background:linear-gradient(145deg,#142b42,#0a1929);border:1px solid #35516d;border-radius:18px;padding:16px}
+.pred-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pred-title{font-weight:900;font-size:18px}
+.pred-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:13px}
+.pred-box{background:#081625;border:1px solid #263c53;border-radius:12px;padding:11px;min-width:0}
+.pred-label{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.pred-value{font-size:clamp(17px,3vw,25px);font-weight:900;margin-top:7px;overflow-wrap:anywhere}
+.pred-signal{font-size:20px;font-weight:950;padding:8px 13px;border-radius:10px;background:#263346;color:var(--muted)}
+.pred-signal.up{background:#103d36;color:var(--green)}
+.pred-signal.down{background:#492331;color:var(--red)}
+.pred-signal.wait{background:#3d3420;color:var(--yellow)}
+.pred-detail{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:12px}
+.pred-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pred-level{background:#0a1625;border:1px solid #1f334a;border-radius:9px;padding:9px}
+.pred-level b{display:block;margin-top:5px;font-size:13px}
+.pred-note{font-size:11px;line-height:1.5;color:var(--muted);margin-top:12px}
+.pred-bar{height:7px;background:#26374b;border-radius:99px;overflow:hidden;margin-top:8px}
+.pred-bar i{display:block;height:100%;background:var(--blue);width:0}
+@media(max-width:650px){.pred-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pred-levels{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+<div>
+<div class="brand">◈ MULTI-MARKET <span>RADAR 15M</span></div>
+<div class="sub">Panel independiente · Kalshi · Solo monitoreo · Sin órdenes automáticas</div>
+</div>
+<div class="status"><i class="dot" id="dot"></i><span id="status">CONECTANDO</span></div>
+</header>
+
+<section class="summary">
+<div class="tile"><div class="k">Mercados configurados</div><div class="v" id="total">17</div><div class="hint">Series de 15 minutos</div></div>
+<div class="tile"><div class="k">Mercados activos</div><div class="v" id="active">—</div><div class="hint">Contrato y velas válidas</div></div>
+<div class="tile"><div class="k">Lecturas SUBE</div><div class="v" id="ups">—</div><div class="hint">Filtros técnicos completos</div></div>
+<div class="tile"><div class="k">Lecturas BAJA</div><div class="v" id="downs">—</div><div class="hint">Filtros técnicos completos</div></div>
+</section>
+
+<div class="toolbar">
+<button class="btn active" data-filter="all">Todos</button>
+<button class="btn" data-filter="crypto">Cripto</button>
+<button class="btn" data-filter="commodities">Materias primas</button>
+<button class="btn" id="refresh">Actualizar ahora</button>
+<span class="hint" id="updated" style="align-self:center">Esperando primera lectura…</span>
+</div>
+
+<section class="predictor" id="btcPredictor">
+<div class="pred-head">
+<div>
+<div class="pred-title">₿ BTC PREDICTOR · CIERRE 15M</div>
+<div class="hint">Estimación fija por ciclo · Coinbase · Solo monitoreo</div>
+</div>
+<span class="pred-signal wait" id="predSignal">ESPERANDO DATOS</span>
+</div>
+<div class="pred-grid">
+<div class="pred-box"><div class="pred-label">BTC actual</div><div class="pred-value" id="predCurrent">—</div></div>
+<div class="pred-box"><div class="pred-label">Objetivo estimado al cierre</div><div class="pred-value" id="predTarget">—</div></div>
+<div class="pred-box"><div class="pred-label">Cambio estimado</div><div class="pred-value" id="predMove">—</div></div>
+<div class="pred-box"><div class="pred-label">Fuerza técnica</div><div class="pred-value" id="predStrength">—</div><div class="pred-bar"><i id="predStrengthBar"></i></div></div>
+</div>
+<div class="pred-levels">
+<div class="pred-level"><span class="pred-label">Soporte cercano</span><b id="predSupport">—</b></div>
+<div class="pred-level"><span class="pred-label">Resistencia cercana</span><b id="predResistance">—</b></div>
+<div class="pred-level"><span class="pred-label">Order block detectado</span><b id="predOB">—</b></div>
+</div>
+<div class="pred-detail">
+<span id="predCycle">Ciclo: —</span>
+<span id="predCountdown">Cierre en —</span>
+<span id="predUpdated">Sin lectura</span>
+</div>
+<div class="pred-note" id="predReason">El predictor espera velas cerradas y datos recientes. La fuerza técnica es una puntuación del modelo, no una probabilidad de acierto.</div>
+</section>
+
+<h2>Mercados de 15 minutos</h2>
+<section class="grid" id="grid"><div class="empty">Conectando con los mercados públicos de Kalshi…</div></section>
+<section class="note">
+<b>Diagnóstico de conexión:</b> si aparece “BLOQUEO CORS / RED”, GitHub Pages no puede acceder a Kalshi desde este navegador; el código no puede saltarse esa restricción. Si aparece HTTP 404, la serie o ruta consultada no existe; si aparece “sin contrato abierto”, la consulta sí respondió pero no encontró un contrato abierto.
+<br><br>
+<b>Cómo leer el radar:</b> la tarjeta muestra el precio del contrato YES de Kalshi, no el precio spot del activo. La puntuación técnica se calcula sobre velas del propio contrato y no representa una probabilidad de ganar. SUBE o BAJA solo aparece si hay suficientes velas, datos recientes y confirmaciones alineadas. En cualquier otro caso se muestra NO OPERAR. Los contratos pueden no estar abiertos en todo momento, especialmente en materias primas.
+<br><br>
+<b>Importante:</b> esta página es informativa y experimental. No garantiza resultados ni ejecuta operaciones. La disponibilidad de datos depende de la API pública y de las restricciones del navegador.
+</section>
+<script>
+const API='https://api.elections.kalshi.com/trade-api/v2';
+const SERIES=[
+['BTC','Bitcoin','KXBTC15M','crypto'],['ETH','Ethereum','KXETH15M','crypto'],['SOL','Solana','KXSOL15M','crypto'],['XRP','XRP','KXXRP15M','crypto'],['DOGE','Dogecoin','KXDOGE15M','crypto'],['BNB','BNB','KXBNB15M','crypto'],['HYPE','Hyperliquid','KXHYPE15M','crypto'],['NEAR','NEAR','KXNEAR15M','crypto'],['ZEC','Zcash','KXZEC15M','crypto'],
+['GOLD','Oro','KXGOLD15M','commodities'],['SILVER','Plata','KXSILVER15M','commodities'],['COPPER','Cobre','KXCOPPER15M','commodities'],['PLATINUM','Platino','KXPLATINUM15M','commodities'],['PALLADIUM','Paladio','KXPALLADIUM15M','commodities'],['WTI','Petróleo WTI','KXWTI15M','commodities'],['BRENT','Petróleo Brent','KXBRENT15M','commodities'],['NATGAS','Gas natural','KXNATGAS15M','commodities']
+];
+const $=id=>document.getElementById(id);let filter='all',busy=false,cache=[];
+function num(v){if(v===null||v===undefined||v==='')return NaN;return Number(v)}
+function money(v){return Number.isFinite(v)?(v<2?(v*100).toFixed(1)+'¢':'$'+v.toLocaleString('en-US',{maximumFractionDigits:2})): '—'}
+async function getJSON(url){let r;try{r=await fetch(url,{method:'GET',mode:'cors',cache:'no-store',headers:{'Accept':'application/json'},signal:AbortSignal.timeout(12000)})}catch(e){if(e.name==='TimeoutError')throw Error('Tiempo agotado (12 s)');throw Error('BLOQUEO CORS / RED: '+(e.message||'el navegador no permitió la conexión'))}if(!r.ok)throw Error('HTTP '+r.status+' '+r.statusText);try{return await r.json()}catch(e){throw Error('Respuesta no válida (no es JSON)')}}
+function ema(a,p){if(a.length<p)return NaN;let k=2/(p+1),v=a.slice(0,p).reduce((x,y)=>x+y,0)/p;for(let i=p;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a,p=14){if(a.length<=p)return NaN;let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}if(l===0)return 100;return 100-100/(1+g/l)}
+function evaluate(closes){if(closes.length<55)return {signal:'NO OPERAR',score:0,reason:'Faltan velas cerradas: se requieren al menos 55'};let e9=ema(closes,9),e21=ema(closes,21),e50=ema(closes,50),rv=rsi(closes),last=closes.at(-1),prev=closes.at(-2);let up=e9>e21&&e21>e50&&last>e9&&last>prev,down=e9<e21&&e21<e50&&last<e9&&last<prev;let score=Math.round(Math.min(100,Math.abs((e9-e21)/(last||1))*9000+Math.abs((last-prev)/(last||1))*25000));let signal='NO OPERAR',reason='Sin alineación suficiente';if(up&&rv<72&&score>=45){signal='SUBE';reason='EMAs alineadas y vela a favor'}else if(down&&rv>28&&score>=45){signal='BAJA';reason='EMAs alineadas y vela a favor'}else if(rv>=72)reason='RSI alto: evitar perseguir subida';else if(rv<=28)reason='RSI bajo: posible rebote';return {signal,score,e9,e21,e50,rv,reason}}
+async function loadOne(s){const [sym,name,ticker,cat]=s;try{let d=await getJSON(`${API}/markets?series_ticker=${ticker}&status=open&limit=5`);let ms=(d.markets||[]).filter(m=>m.status==='active'||m.status==='open'||m.status===undefined);ms.sort((a,b)=>new Date(a.close_time)-new Date(b.close_time));let m=ms[0];if(!m)return {sym,name,ticker,cat,active:false,signal:'NO OPERAR',reason:'Sin contrato abierto ahora'};let now=Date.now(),close=new Date(m.close_time).getTime(),open=new Date(m.open_time||m.created_time||0).getTime();if(!Number.isFinite(close)||close<=now)return {sym,name,ticker,cat,active:false,signal:'NO OPERAR',reason:'Contrato vencido o con cierre no válido'};let start=Math.floor((now-12*60*60*1000)/1000),end=Math.floor(now/1000);let c=await getJSON(`${API}/series/${ticker}/markets/${encodeURIComponent(m.ticker)}/candlesticks?start_ts=${start}&end_ts=${end}&period_interval=1`);let rows=c.candlesticks||c.candles||[];let closes=rows.map(x=>num(x.price?.close??x.close??x.yes_price?.close)).filter(Number.isFinite);if(!Array.isArray(rows)||rows.length===0)throw Error('Kalshi respondió, pero no entregó velas');let tech=evaluate(closes);let bid=num(m.yes_bid_dollars??m.yes_bid)/((m.yes_bid_dollars!==undefined)?1:100),ask=num(m.yes_ask_dollars??m.yes_ask)/((m.yes_ask_dollars!==undefined)?1:100),last=num(m.last_price_dollars??m.last_price)/((m.last_price_dollars!==undefined)?1:100);let target=num(m.floor_strike);return {sym,name,ticker,cat,active:true,market:m.ticker,close,open,bid,ask,last,target,closes,tech,signal:tech.signal,reason:tech.reason,age:rows.length}}
+catch(e){return {sym,name,ticker,cat,active:false,signal:'NO OPERAR',reason:e.message||'Error desconocido'}}}
+function card(x){let t=x.tech||{},cls=x.signal==='SUBE'?'up':x.signal==='BAJA'?'down':'';let left=x.active&&Number.isFinite(x.close)?Math.max(0,Math.ceil((x.close-Date.now())/1000))+'s restantes':'Sin ventana activa';let p=Number.isFinite(x.last)?money(x.last):'—';return `<article class="card"><div class="cardhead"><div><div class="name">${x.sym} · ${x.name}</div><div class="ticker">${x.ticker}${x.market?' · '+x.market:''}</div></div><span class="signal ${cls}">${x.signal||'NO OPERAR'}</span></div><div class="price">${p}</div><div class="change">Precio del contrato YES · Bid ${money(x.bid)} · Ask ${money(x.ask)}</div><div class="metrics"><div class="metric"><span>EMA 9</span><b>${Number.isFinite(t.e9)?t.e9.toFixed(3):'—'}</b></div><div class="metric"><span>EMA 21</span><b>${Number.isFinite(t.e21)?t.e21.toFixed(3):'—'}</b></div><div class="metric"><span>EMA 50</span><b>${Number.isFinite(t.e50)?t.e50.toFixed(3):'—'}</b></div><div class="metric"><span>RSI 14</span><b>${Number.isFinite(t.rv)?t.rv.toFixed(1):'—'}</b></div><div class="metric"><span>Fuerza técnica</span><b>${Number.isFinite(t.score)?t.score+'/100':'—'}</b></div><div class="metric"><span>Velas recibidas</span><b>${x.age??0}</b></div></div><div class="bar"><i style="width:${Math.min(100,t.score||0)}%"></i></div><div class="foot"><span>${x.reason||'Esperando datos'}</span><span>${left}</span></div></article>`}
+function render(){let list=cache.filter(x=>filter==='all'||x.cat===filter);$('grid').innerHTML=list.map(card).join('')||'<div class="empty">No hay mercados para este filtro.</div>';let active=cache.filter(x=>x.active).length;$('active').textContent=active;$('ups').textContent=cache.filter(x=>x.signal==='SUBE').length;$('downs').textContent=cache.filter(x=>x.signal==='BAJA').length}
+async function refresh(){if(busy)return;busy=true;$('status').textContent='ACTUALIZANDO';$('dot').style.background='var(--yellow)';try{let results=await Promise.all(SERIES.map(loadOne));cache=results;render();let ok=results.some(x=>x.active);let cors=results.some(x=>String(x.reason).includes('BLOQUEO CORS / RED'));let http=results.some(x=>String(x.reason).startsWith('HTTP '));$('status').textContent=ok?'DATOS RECIBIDOS':cors?'BLOQUEO CORS / RED':http?'ERROR API / SERIES':'SIN CONTRATOS ABIERTOS';$('dot').style.background=ok?'var(--green)':cors||http?'var(--red)':'var(--yellow)';let errors=results.filter(x=>!x.active).length;$('updated').textContent='Última revisión: '+new Date().toLocaleTimeString('es-US')+' · '+errors+' sin datos'}catch(e){$('status').textContent='ERROR DE CONEXIÓN';$('updated').textContent=e.message||'Error desconocido';$('dot').style.background='var(--red)'}finally{busy=false}}
+ // BTC close-price predictor: one Coinbase request per minute; 5m/15m candles are aggregated locally.
+const BTC_PROXY='https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles?product_id=BTC-USD&granularity=60';
+let predBusy=false,predSnapshot=null,predLastCandles=[];
+const pFmt=v=>Number.isFinite(v)?'$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+
+function aggregateCandles(rows,minutes){
+ const step=minutes*60;
+ const groups=new Map();
+ for(const c of rows){
+  const bucket=Math.floor(c.time/step)*step;
+  if(!groups.has(bucket))groups.set(bucket,[]);
+  groups.get(bucket).push(c);
+ }
+ const out=[];
+ for(const [time,g] of [...groups.entries()].sort((a,b)=>a[0]-b[0])){
+  g.sort((a,b)=>a.time-b.time);
+  if(g.length!==minutes)continue;
+  let contiguous=true;
+  for(let i=1;i<g.length;i++)
+   if(g[i].time-g[i-1].time!==60)contiguous=false;
+  if(!contiguous)continue;
+  out.push({
+   time,open:g[0].open,
+   high:Math.max(...g.map(x=>x.high)),
+   low:Math.min(...g.map(x=>x.low)),
+   close:g[g.length-1].close,
+   volume:g.reduce((a,x)=>a+x.volume,0)
+  });
+ }
+ return out;
+}
+
+function atr(candles,period=14){
+ if(candles.length<period+1)return NaN;
+ const tr=[];
+ for(let i=1;i<candles.length;i++){
+  const c=candles[i],p=candles[i-1];
+  tr.push(Math.max(c.high-c.low,Math.abs(c.high-p.close),Math.abs(c.low-p.close)));
+ }
+ return tr.slice(-period).reduce((a,b)=>a+b,0)/period;
+}
+
+function macdHist(closes){
+ if(closes.length<35)return NaN;
+ const fast=ema(closes,12),slow=ema(closes,26);
+ return fast-slow;
+}
+
+function nearestLevels(candles,price){
+ const tail=candles.slice(-60);
+ const lows=tail.map(x=>x.low).filter(x=>x<price).sort((a,b)=>b-a);
+ const highs=tail.map(x=>x.high).filter(x=>x>price).sort((a,b)=>a-b);
+ return {support:lows[0]??NaN,resistance:highs[0]??NaN};
+}
+
+function findOrderBlock(candles,dir){
+ const start=Math.max(2,candles.length-35);
+ for(let i=candles.length-2;i>=start;i--){
+  const c=candles[i],n=candles[i+1];
+  const body=Math.abs(n.close-n.open),range=n.high-n.low;
+  if(range<=0||body/range<.62)continue;
+  if(dir==='SUBE'&&c.close<c.open&&n.close>c.high)
+   return {lo:c.low,hi:c.high,type:'DEMANDA'};
+  if(dir==='BAJA'&&c.close>c.open&&n.close<c.low)
+   return {lo:c.low,hi:c.high,type:'OFERTA'};
+ }
+ return null;
+}
+
+function buildPrediction(c1){
+ const c5=aggregateCandles(c1,5);
+ const c15=aggregateCandles(c1,15);
+ if(c1.length<60||c5.length<9||c15.length<3)
+  throw Error('Faltan velas cerradas: se requieren 60 velas de 1M y suficientes velas agregadas de 5M y 15M.');
+ const closes=c1.map(x=>x.close);
+ const cl5=c5.map(x=>x.close),cl15=c15.map(x=>x.close);
+ const price=closes.at(-1);
+ const e9=ema(closes,9),e21=ema(closes,21),e50=ema(closes,50);
+ const e9_5=ema(cl5,9),e21_5=ema(cl5,21);
+ const e9_15=ema(cl15,3);
+ const trend15=cl15.at(-1)-cl15.at(-2);
+ const r=rsi(closes),a=atr(c1),mh=macdHist(closes);
+ if(![price,e9,e21,e50,e9_5,e21_5,r,a,mh].every(Number.isFinite)||a<=0)
+  throw Error('Indicadores incompletos. NO OPERAR.');
+ let votes=0;
+ votes+=(e9>e21&&e21>e50)?1:(e9<e21&&e21<e50)?-1:0;
+ votes+=(e9_5>e21_5)?1:(e9_5<e21_5)?-1:0;
+ votes+=(cl15.at(-1)>e9_15&&trend15>0)?1:(cl15.at(-1)<e9_15&&trend15<0)?-1:0;
+ votes+=(mh>0)?1:(mh<0)?-1:0;
+ votes+=(r>52&&r<72)?1:(r<48&&r>28)?-1:0;
+ const dir=votes>=3?'SUBE':votes<=-3?'BAJA':'NO OPERAR';
+ const momentum=(e9-e21)*.35+(e9_5-e21_5)*.25+(trend15)*.20+(mh*.20);
+ const raw=Math.max(-1.35,Math.min(1.35,momentum/(a||1)*2.2));
+ const delta=raw*a*1.6;
+ const confidence=Math.min(95,Math.round(Math.abs(votes)/5*75+Math.min(20,Math.abs(raw)*15)));
+ const signal=(dir!=='NO OPERAR'&&confidence>=65&&Math.abs(delta)>=a*.12)?dir:'NO OPERAR';
+ const levels=nearestLevels(c1,price);
+ const ob=findOrderBlock(c1,signal==='NO OPERAR'?(votes>=0?'SUBE':'BAJA'):signal);
+ return {
+  signal,price,target:price+(signal==='NO OPERAR'?0:delta),
+  delta:signal==='NO OPERAR'?0:delta,confidence,votes,rsi:r,
+  ema9:e9,ema21:e21,ema50:e50,atr:a,
+  support:levels.support,resistance:levels.resistance,ob,
+  reason:`Votos ${votes>0?'+':''}${votes}/5 · RSI ${r.toFixed(1)} · ATR 1M ${a.toFixed(2)} · EMA 9/21/50 ${e9>e21&&e21>e50?'alcistas':e9<e21&&e21<e50?'bajistas':'mixtas'}`
+ };
+}
+
+function paintPrediction(x,cycleStart,cycleEnd,updated){
+ const sig=$('predSignal');
+ sig.textContent=x.signal;
+ sig.className='pred-signal '+(x.signal==='SUBE'?'up':x.signal==='BAJA'?'down':'wait');
+ $('predCurrent').textContent=pFmt(x.price);
+ $('predTarget').textContent=x.signal==='NO OPERAR'?'—':pFmt(x.target);
+ $('predMove').textContent=x.signal==='NO OPERAR'?'—':(x.delta>=0?'+':'')+pFmt(x.delta);
+ $('predStrength').textContent=x.confidence+'/100';
+ $('predStrengthBar').style.width=x.confidence+'%';
+ $('predSupport').textContent=pFmt(x.support);
+ $('predResistance').textContent=pFmt(x.resistance);
+ $('predOB').textContent=x.ob?`${x.ob.type} ${pFmt(x.ob.lo)}–${pFmt(x.ob.hi)}`:'No confirmado';
+ $('predCycle').textContent='Ciclo: '+new Date(cycleStart).toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'})+' – '+new Date(cycleEnd).toLocaleTimeString('es-US',{hour:'2-digit',minute:'2-digit'});
+ $('predCountdown').textContent='Cierre en '+Math.max(0,Math.ceil((cycleEnd-Date.now())/1000))+' s';
+ $('predUpdated').textContent='Actualizado '+updated.toLocaleTimeString('es-US');
+ $('predReason').textContent=x.reason+' · Estimación fija por ciclo; la fuerza no es una probabilidad.';
+}
+
+async function refreshPredictor(){
+ if(predBusy)return;
+ predBusy=true;
+ try{
+  const res=await getJSON(BTC_PROXY);
+  if(!Array.isArray(res))throw Error('El proxy no devolvió el formato de velas esperado.');
+  const now=Math.floor(Date.now()/1000);
+  const rows=res.map(a=>({
+   time:Number(a[0]),low:Number(a[1]),high:Number(a[2]),
+   open:Number(a[3]),close:Number(a[4]),volume:Number(a[5])
+  })).filter(x=>[x.time,x.low,x.high,x.open,x.close,x.volume].every(Number.isFinite)&&x.time+60<=now).sort((a,b)=>a.time-b.time);
+  const dedup=[...new Map(rows.map(x=>[x.time,x])).values()];
+  if(dedup.length<60)throw Error('Coinbase entregó menos de 60 velas cerradas.');
+  const latest=dedup.at(-1);
+  if(now-latest.time>150)throw Error('La última vela está atrasada. NO OPERAR.');
+  predLastCandles=dedup;
+  const cycleStart=Math.floor(Date.now()/900000)*900000;
+  const cycleEnd=cycleStart+900000;
+  const key='btc_predictor_15m_'+cycleStart;
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  if(saved&&saved.cycleStart===cycleStart){
+   predSnapshot=saved;
+   paintPrediction(saved,cycleStart,cycleEnd,new Date(saved.createdAt));
+  }else{
+   const x=buildPrediction(dedup);
+   x.cycleStart=cycleStart;
+   x.cycleEnd=cycleEnd;
+   x.createdAt=Date.now();
+   x.lastCandle=latest.time;
+   predSnapshot=x;
+   localStorage.setItem(key,JSON.stringify(x));
+   paintPrediction(x,cycleStart,cycleEnd,new Date(x.createdAt));
+  }
+ }catch(e){
+  $('predSignal').textContent='NO OPERAR';
+  $('predSignal').className='pred-signal wait';
+  $('predTarget').textContent='—';
+  $('predMove').textContent='—';
+  $('predReason').textContent=(e.message||'Error de datos')+' · Se bloquea la señal por seguridad.';
+  $('predUpdated').textContent='Error de lectura';
+ }finally{predBusy=false}
+}
+
+function tickPredictor(){
+ const now=Date.now(),start=Math.floor(now/900000)*900000,end=start+900000;
+ $('predCountdown').textContent='Cierre en '+Math.max(0,Math.ceil((end-now)/1000))+' s';
+ if(predSnapshot&&predSnapshot.cycleStart!==start){
+  predSnapshot=null;
+  refreshPredictor();
+ }
+}
+
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+ filter=b.dataset.filter;
+ document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));
+ render();
+}));
+$('refresh').addEventListener('click',refresh);
+$('total').textContent=SERIES.length;
+refresh();
+setInterval(refresh,60000);
+setInterval(()=>{if(cache.length)render()},1000);
+refreshPredictor();
+setInterval(refreshPredictor,60000);
+setInterval(tickPredictor,1000);
+</script>
+</body>
+</html> 
