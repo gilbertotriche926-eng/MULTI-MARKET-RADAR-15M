@@ -156,7 +156,7 @@ async function refresh(){
    .sort((a,b)=>a.time-b.time);
   lastRows=[...new Map(rows.map(x=>[x.time,x])).values()];
   if(lastRows.length<60)throw Error('El proxy entregó menos de 60 velas cerradas');
-  if(now-lastRows.at(-1).time>150)throw Error('Velas atrasadas: NO OPERAR');
+  if(now-(lastRows.at(-1).time+60)>150)throw Error('Velas atrasadas: NO OPERAR');
   const cycleStart=Math.floor(Date.now()/900000)*900000,cycleEnd=cycleStart+900000,key='btc_smart_analysis_'+cycleStart;
   let saved=null;try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
   let result=saved&&saved.cycleStart===cycleStart?saved:calculate(lastRows);
