@@ -6,54 +6,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BTC QUANT RADAR 15M PRO</title>
-
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080e19;color:#e8eef9;
- font-family:Arial,sans-serif;padding:14px
-}
+body{margin:0;background:#080e19;color:#e8eef9;font-family:Arial,sans-serif;padding:14px}
 header{text-align:center;margin-bottom:15px}
 h1{font-size:22px;margin:5px;color:#65b8ff}
 .sub{font-size:12px;color:#8b9bb2}
-.panel{
- background:#111c2d;border:1px solid #263750;
- border-radius:12px;padding:13px;margin-bottom:12px
-}
-.grid{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:9px
-}
-.metric{
- background:#0b1524;padding:12px;border-radius:9px;
- min-width:0
-}
+.panel{background:#111c2d;border:1px solid #263750;border-radius:12px;padding:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.metric{background:#0b1524;padding:12px;border-radius:9px;min-width:0}
 .metric small{color:#8fa3bd;font-size:11px}
-.metric strong{
- display:block;font-size:18px;margin-top:6px;
- overflow-wrap:anywhere
-}
-.green{color:#27d995}
-.red{color:#ff647c}
-.yellow{color:#ffc857}
-.blue{color:#65b8ff}
+.metric strong{display:block;font-size:18px;margin-top:6px;overflow-wrap:anywhere}
+.green{color:#27d995}.red{color:#ff647c}.yellow{color:#ffc857}.blue{color:#65b8ff}
 #chart{height:390px;width:100%}
 #status{font-size:13px;color:#ffc857}
-#signal{
- font-size:23px;font-weight:bold;margin:8px 0
-}
-.tag{
- display:inline-block;background:#20344d;
- padding:5px 9px;border-radius:6px;
- font-size:11px;margin:3px
-}
+#signal{font-size:23px;font-weight:bold;margin:8px 0}
+.tag{display:inline-block;background:#20344d;padding:5px 9px;border-radius:6px;font-size:11px;margin:3px}
 .section-title{font-size:14px;color:#65b8ff;margin-bottom:10px}
 footer{text-align:center;color:#71839d;font-size:11px;padding:12px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -64,14 +37,8 @@ footer{text-align:center;color:#71839d;font-size:11px;padding:12px}
 <div class="panel">
  <div id="status">Conectando con Coinbase...</div>
  <div class="grid" style="margin-top:10px">
-  <div class="metric">
-   <small>PRECIO BTC</small>
-   <strong id="price" class="blue">--</strong>
-  </div>
-  <div class="metric">
-   <small>ÚLTIMA VELA 15M</small>
-   <strong id="lastTime">--</strong>
-  </div>
+  <div class="metric"><small>PRECIO BTC</small><strong id="price" class="blue">--</strong></div>
+  <div class="metric"><small>ÚLTIMA VELA 15M</small><strong id="lastTime">--</strong></div>
  </div>
 </div>
 
@@ -92,59 +59,41 @@ footer{text-align:center;color:#71839d;font-size:11px;padding:12px}
  <div id="signal" class="yellow">ESPERANDO DATOS</div>
  <div id="reason" class="sub">Analizando velas cerradas...</div>
  <div class="grid" style="margin-top:12px">
-  <div class="metric">
-   <small>FUERZA TÉCNICA</small>
-   <strong id="strength">--</strong>
-  </div>
-  <div class="metric">
-   <small>TENDENCIA</small>
-   <strong id="trend">--</strong>
-  </div>
+  <div class="metric"><small>FUERZA TÉCNICA</small><strong id="strength">--</strong></div>
+  <div class="metric"><small>TENDENCIA</small><strong id="trend">--</strong></div>
  </div>
  <p class="sub">La fuerza técnica es una puntuación de indicadores, no una probabilidad de acierto.</p>
 </div>
 
 <div class="panel">
+ <div class="section-title">FILTRO DE VOLATILIDAD CONSERVADOR</div>
+ <div class="grid">
+  <div class="metric"><small>NIVEL DE VOLATILIDAD</small><strong id="volLevel" class="green">--</strong></div>
+  <div class="metric"><small>ATR 14</small><strong id="atrValue">--</strong></div>
+  <div class="metric"><small>ATR %</small><strong id="atrPercent">--</strong></div>
+  <div class="metric"><small>RANGO ÚLTIMA VELA</small><strong id="candleRange">--</strong></div>
+ </div>
+ <p id="volMessage" class="sub">Esperando datos...</p>
+ <div class="sub">ALTA: señales bloqueadas. MEDIA: exige más confirmaciones. BAJA: análisis normal.</div>
+</div>
+
+<div class="panel">
  <div class="section-title">INDICADORES</div>
  <div class="grid">
-  <div class="metric">
-   <small>EMA 9</small>
-   <strong id="ema9">--</strong>
-  </div>
-  <div class="metric">
-   <small>EMA 21</small>
-   <strong id="ema21">--</strong>
-  </div>
-  <div class="metric">
-   <small>EMA 50</small>
-   <strong id="ema50">--</strong>
-  </div>
-  <div class="metric">
-   <small>RSI 14</small>
-   <strong id="rsi">--</strong>
-  </div>
-  <div class="metric">
-   <small>MACD</small>
-   <strong id="macd">--</strong>
-  </div>
-  <div class="metric">
-   <small>SEÑAL MACD</small>
-   <strong id="macdSignal">--</strong>
-  </div>
+  <div class="metric"><small>EMA 9</small><strong id="ema9">--</strong></div>
+  <div class="metric"><small>EMA 21</small><strong id="ema21">--</strong></div>
+  <div class="metric"><small>EMA 50</small><strong id="ema50">--</strong></div>
+  <div class="metric"><small>RSI 14</small><strong id="rsi">--</strong></div>
+  <div class="metric"><small>MACD</small><strong id="macd">--</strong></div>
+  <div class="metric"><small>SEÑAL MACD</small><strong id="macdSignal">--</strong></div>
  </div>
 </div>
 
 <div class="panel">
  <div class="section-title">SOPORTE Y RESISTENCIA</div>
  <div class="grid">
-  <div class="metric">
-   <small>SOPORTE</small>
-   <strong id="support" class="green">--</strong>
-  </div>
-  <div class="metric">
-   <small>RESISTENCIA</small>
-   <strong id="resistance" class="red">--</strong>
-  </div>
+  <div class="metric"><small>SOPORTE</small><strong id="support" class="green">--</strong></div>
+  <div class="metric"><small>RESISTENCIA</small><strong id="resistance" class="red">--</strong></div>
  </div>
 </div>
 
@@ -167,80 +116,38 @@ Solo análisis informativo · Sin órdenes automáticas
 <script>
 "use strict";
 
-const API =
-"https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles?product_id=BTC-USD&granularity=60&limit=900";
+const API="https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles?product_id=BTC-USD&granularity=60&limit=900";
 
-let chart;
-let candleSeries;
-let ema9Series;
-let ema21Series;
-let ema50Series;
-let supportLine;
-let resistanceLine;
-let busy=false;
+let chart,candleSeries,ema9Series,ema21Series,ema50Series;
+let supportLine,resistanceLine,busy=false;
 
 function initChart(){
  const el=document.getElementById("chart");
-
  chart=LightweightCharts.createChart(el,{
-  width:el.clientWidth,
-  height:390,
-  layout:{
-   background:{color:"#111c2d"},
-   textColor:"#c6d5e8"
-  },
-  grid:{
-   vertLines:{color:"#1d2a3d"},
-   horzLines:{color:"#1d2a3d"}
-  },
+  width:el.clientWidth,height:390,
+  layout:{background:{color:"#111c2d"},textColor:"#c6d5e8"},
+  grid:{vertLines:{color:"#1d2a3d"},horzLines:{color:"#1d2a3d"}},
   rightPriceScale:{borderColor:"#34445c"},
-  timeScale:{
-   borderColor:"#34445c",
-   timeVisible:true,
-   secondsVisible:false
-  },
+  timeScale:{borderColor:"#34445c",timeVisible:true,secondsVisible:false},
   crosshair:{mode:1}
  });
-
  candleSeries=chart.addCandlestickSeries({
-  upColor:"#18c98b",
-  downColor:"#f05270",
-  borderUpColor:"#18c98b",
-  borderDownColor:"#f05270",
-  wickUpColor:"#18c98b",
-  wickDownColor:"#f05270"
+  upColor:"#18c98b",downColor:"#f05270",
+  borderUpColor:"#18c98b",borderDownColor:"#f05270",
+  wickUpColor:"#18c98b",wickDownColor:"#f05270"
  });
-
- ema9Series=chart.addLineSeries({
-  color:"#ffd166",lineWidth:2,
-  title:"EMA 9"
- });
- ema21Series=chart.addLineSeries({
-  color:"#45b8ff",lineWidth:2,
-  title:"EMA 21"
- });
- ema50Series=chart.addLineSeries({
-  color:"#c18aff",lineWidth:2,
-  title:"EMA 50"
- });
-
- new ResizeObserver(()=>{
-  chart.applyOptions({width:el.clientWidth});
- }).observe(el);
+ ema9Series=chart.addLineSeries({color:"#ffd166",lineWidth:2,title:"EMA 9"});
+ ema21Series=chart.addLineSeries({color:"#45b8ff",lineWidth:2,title:"EMA 21"});
+ ema50Series=chart.addLineSeries({color:"#c18aff",lineWidth:2,title:"EMA 50"});
+ new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth})).observe(el);
 }
 
 function ema(values,period){
  const result=[];
  if(values.length<period)return result;
-
  const k=2/(period+1);
- let current=values.slice(0,period)
-  .reduce((a,b)=>a+b,0)/period;
-
- result.push({
-  index:period-1,value:current
- });
-
+ let current=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ result.push({index:period-1,value:current});
  for(let i=period;i<values.length;i++){
   current=values[i]*k+current*(1-k);
   result.push({index:i,value:current});
@@ -250,48 +157,33 @@ function ema(values,period){
 
 function rsi(values,period=14){
  if(values.length<=period)return null;
-
  let gains=0,losses=0;
-
  for(let i=1;i<=period;i++){
   const d=values[i]-values[i-1];
-  if(d>0)gains+=d;
-  else losses-=d;
+  if(d>0)gains+=d;else losses-=d;
  }
-
- let avgGain=gains/period;
- let avgLoss=losses/period;
-
+ let avgGain=gains/period,avgLoss=losses/period;
  for(let i=period+1;i<values.length;i++){
   const d=values[i]-values[i-1];
   avgGain=(avgGain*(period-1)+Math.max(d,0))/period;
   avgLoss=(avgLoss*(period-1)+Math.max(-d,0))/period;
  }
-
  if(avgLoss===0)return 100;
  return 100-(100/(1+avgGain/avgLoss));
 }
 
 function macd(values){
- const fast=ema(values,12);
- const slow=ema(values,26);
-
+ const fast=ema(values,12),slow=ema(values,26);
  if(!fast.length||!slow.length)return null;
-
  const line=[];
- const start=25;
-
- for(let i=start;i<values.length;i++){
+ for(let i=25;i<values.length;i++){
   const f=fast.find(x=>x.index===i);
   const s=slow.find(x=>x.index===i);
   if(f&&s)line.push({index:i,value:f.value-s.value});
  }
-
  if(line.length<9)return null;
-
  const sig=ema(line.map(x=>x.value),9);
  if(!sig.length)return null;
-
  return {
   value:line[line.length-1].value,
   signal:sig[sig.length-1].value,
@@ -299,24 +191,41 @@ function macd(values){
  };
 }
 
+function volatilityFilter(candles){
+ const period=14;
+ if(candles.length<25){
+  return {level:"SIN DATOS",high:true,medium:true,atr:0,percent:0,range:0,message:"Datos insuficientes. NO OPERAR."};
+ }
+ const trs=[];
+ for(let i=1;i<candles.length;i++){
+  const c=candles[i],prev=candles[i-1];
+  trs.push(Math.max(c.high-c.low,Math.abs(c.high-prev.close),Math.abs(c.low-prev.close)));
+ }
+ const recentTR=trs.slice(-period);
+ const atr=recentTR.reduce((a,b)=>a+b,0)/period;
+ const last=candles[candles.length-1];
+ const range=last.high-last.low;
+ const atrPercent=(atr/last.close)*100;
+ const volumes=candles.slice(-21,-1).map(c=>c.volume);
+ const avgVolume=volumes.reduce((a,b)=>a+b,0)/Math.max(volumes.length,1);
+ const volumeSpike=avgVolume>0&&last.volume>avgVolume*2.5;
+ const explosiveCandle=range>=atr*2.2;
+ const high=atrPercent>=0.45||explosiveCandle||(volumeSpike&&range>=atr*1.5);
+ const medium=atrPercent>=0.25||range>=atr*1.5||(avgVolume>0&&last.volume>avgVolume*1.8);
+ let level,message;
+ if(high){level="ALTA";message="Volatilidad peligrosa. Señales bloqueadas. NO OPERAR.";}
+ else if(medium){level="MEDIA";message="Mercado irregular. Se exigen más confirmaciones.";}
+ else{level="BAJA";message="Volatilidad controlada. Análisis normal permitido.";}
+ return {level,high,medium,atr,percent:atrPercent,range,message};
+}
+
 function aggregate15(rows){
  const groups=new Map();
-
  for(const r of rows){
   if(!Array.isArray(r)||r.length<6)continue;
-
-  const t=Number(r[0]);
-  const key=Math.floor(t/900)*900;
-
+  const t=Number(r[0]),key=Math.floor(t/900)*900;
   if(!groups.has(key)){
-   groups.set(key,{
-    time:key,
-    open:Number(r[3]),
-    high:Number(r[2]),
-    low:Number(r[1]),
-    close:Number(r[4]),
-    volume:Number(r[5])
-   });
+   groups.set(key,{time:key,open:Number(r[3]),high:Number(r[2]),low:Number(r[1]),close:Number(r[4]),volume:Number(r[5])});
   }else{
    const c=groups.get(key);
    c.high=Math.max(c.high,Number(r[2]));
@@ -325,77 +234,40 @@ function aggregate15(rows){
    c.volume+=Number(r[5]);
   }
  }
-
  const now=Math.floor(Date.now()/1000);
-
  return [...groups.values()]
-  .filter(c=>
-   c.time+900<=now &&
-   [c.open,c.high,c.low,c.close].every(Number.isFinite)
-  )
+  .filter(c=>c.time+900<=now&&[c.open,c.high,c.low,c.close].every(Number.isFinite))
   .sort((a,b)=>a.time-b.time);
 }
 
 function detectPattern(c,previous){
- const body=Math.abs(c.close-c.open);
- const range=c.high-c.low;
+ const body=Math.abs(c.close-c.open),range=c.high-c.low;
  const upper=c.high-Math.max(c.open,c.close);
  const lower=Math.min(c.open,c.close)-c.low;
-
  if(range===0)return ["Vela sin rango","Sin movimiento apreciable"];
-
- if(body/range<0.10)
-  return ["Doji","Indecisión entre compradores y vendedores"];
-
- if(lower>body*2&&upper<body)
-  return ["Martillo","Posible rechazo de precios bajos"];
-
- if(upper>body*2&&lower<body)
-  return ["Estrella fugaz","Posible rechazo de precios altos"];
-
+ if(body/range<0.10)return ["Doji","Indecisión entre compradores y vendedores"];
+ if(lower>body*2&&upper<body)return ["Martillo","Posible rechazo de precios bajos"];
+ if(upper>body*2&&lower<body)return ["Estrella fugaz","Posible rechazo de precios altos"];
  if(previous){
-  if(c.close>c.open&&previous.close<previous.open&&
-     c.open<=previous.close&&c.close>=previous.open)
+  if(c.close>c.open&&previous.close<previous.open&&c.open<=previous.close&&c.close>=previous.open)
    return ["Envolvente alcista","Los compradores dominan la vela"];
-
-  if(c.close< c.open&&previous.close>previous.open&&
-     c.open>=previous.close&&c.close<=previous.open)
+  if(c.close<c.open&&previous.close>previous.open&&c.open>=previous.close&&c.close<=previous.open)
    return ["Envolvente bajista","Los vendedores dominan la vela"];
  }
-
- if(body/range>0.75&&c.close>c.open)
-  return ["Vela alcista fuerte","Presión compradora"];
-
- if(body/range>0.75&&c.close<c.open)
-  return ["Vela bajista fuerte","Presión vendedora"];
-
+ if(body/range>0.75&&c.close>c.open)return ["Vela alcista fuerte","Presión compradora"];
+ if(body/range>0.75&&c.close<c.open)return ["Vela bajista fuerte","Presión vendedora"];
  return ["Vela normal","Sin patrón destacado"];
 }
 
 function findLevels(candles){
- const recent=candles.slice(-40);
- const lows=[];
- const highs=[];
-
+ const recent=candles.slice(-40),lows=[],highs=[];
  for(let i=2;i<recent.length-2;i++){
   const c=recent[i];
-
-  if(c.low<recent[i-1].low&&
-     c.low<recent[i-2].low&&
-     c.low<recent[i+1].low&&
-     c.low<recent[i+2].low)lows.push(c.low);
-
-  if(c.high>recent[i-1].high&&
-     c.high>recent[i-2].high&&
-     c.high>recent[i+1].high&&
-     c.high>recent[i+2].high)highs.push(c.high);
+  if(c.low<recent[i-1].low&&c.low<recent[i-2].low&&c.low<recent[i+1].low&&c.low<recent[i+2].low)lows.push(c.low);
+  if(c.high>recent[i-1].high&&c.high>recent[i-2].high&&c.high>recent[i+1].high&&c.high>recent[i+2].high)highs.push(c.high);
  }
-
  const price=recent[recent.length-1].close;
-
- const below=lows.filter(x=>x<price);
- const above=highs.filter(x=>x>price);
-
+ const below=lows.filter(x=>x<price),above=highs.filter(x=>x>price);
  return {
   support:below.length?Math.max(...below):Math.min(...recent.map(x=>x.low)),
   resistance:above.length?Math.min(...above):Math.max(...recent.map(x=>x.high))
@@ -403,88 +275,57 @@ function findLevels(candles){
 }
 
 function money(v){
- return "$"+Number(v).toLocaleString("en-US",{
-  minimumFractionDigits:2,
-  maximumFractionDigits:2
- });
+ return "$"+Number(v).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
-
 function timeText(t){
- return new Date(t*1000).toLocaleString("es-US",{
-  hour:"2-digit",minute:"2-digit",
-  month:"short",day:"numeric"
- });
+ return new Date(t*1000).toLocaleString("es-US",{hour:"2-digit",minute:"2-digit",month:"short",day:"numeric"});
 }
-
-function setText(id,value){
- document.getElementById(id).textContent=value;
-}
+function setText(id,value){document.getElementById(id).textContent=value;}
 
 function analyze(candles){
  const closes=candles.map(c=>c.close);
-
- const e9=ema(closes,9);
- const e21=ema(closes,21);
- const e50=ema(closes,50);
- const rv=rsi(closes);
- const mc=macd(closes);
-
+ const e9=ema(closes,9),e21=ema(closes,21),e50=ema(closes,50);
+ const rv=rsi(closes),mc=macd(closes);
  if(!e9.length||!e21.length||!e50.length||rv===null||!mc)
   throw new Error("Faltan velas para completar los indicadores");
 
- const last=candles[candles.length-1];
- const previous=candles[candles.length-2];
+ const last=candles[candles.length-1],previous=candles[candles.length-2];
+ const v9=e9[e9.length-1].value,v21=e21[e21.length-1].value,v50=e50[e50.length-1].value;
+ const levels=findLevels(candles),pattern=detectPattern(last,previous);
+ const volatility=volatilityFilter(candles);
 
- const v9=e9[e9.length-1].value;
- const v21=e21[e21.length-1].value;
- const v50=e50[e50.length-1].value;
-
- const levels=findLevels(candles);
- const pattern=detectPattern(last,previous);
+ setText("volLevel",volatility.level);
+ setText("atrValue",money(volatility.atr));
+ setText("atrPercent",volatility.percent.toFixed(3)+"%");
+ setText("candleRange",money(volatility.range));
+ setText("volMessage",volatility.message);
+ document.getElementById("volLevel").className=
+  volatility.high?"red":volatility.medium?"yellow":"green";
 
  let votes=0;
  const reasons=[];
-
- if(last.close>v9&&v9>v21){
-  votes++;reasons.push("EMA 9 sobre EMA 21");
- }else if(last.close<v9&&v9<v21){
-  votes--;reasons.push("EMA 9 bajo EMA 21");
- }
-
- if(last.close>v50){
-  votes++;reasons.push("Precio sobre EMA 50");
- }else{
-  votes--;reasons.push("Precio bajo EMA 50");
- }
-
- if(mc.histogram>0){
-  votes++;reasons.push("MACD positivo");
- }else{
-  votes--;reasons.push("MACD negativo");
- }
-
- if(rv>=52&&rv<70){
-  votes++;reasons.push("RSI favorece compradores");
- }else if(rv<48&&rv>30){
-  votes--;reasons.push("RSI favorece vendedores");
- }
-
+ if(last.close>v9&&v9>v21){votes++;reasons.push("EMA 9 sobre EMA 21");}
+ else if(last.close<v9&&v9<v21){votes--;reasons.push("EMA 9 bajo EMA 21");}
+ if(last.close>v50){votes++;reasons.push("Precio sobre EMA 50");}
+ else{votes--;reasons.push("Precio bajo EMA 50");}
+ if(mc.histogram>0){votes++;reasons.push("MACD positivo");}
+ else{votes--;reasons.push("MACD negativo");}
+ if(rv>=52&&rv<70){votes++;reasons.push("RSI favorece compradores");}
+ else if(rv<48&&rv>30){votes--;reasons.push("RSI favorece vendedores");}
  if(last.close>last.open)votes+=0.5;
  else if(last.close<last.open)votes-=0.5;
 
- const strength=Math.round(Math.min(100,
-  Math.abs(votes)/4.5*100
- ));
+ const strength=Math.round(Math.min(100,Math.abs(votes)/4.5*100));
+ let signal="ESPERAR",color="yellow";
 
- let signal="ESPERAR";
- let color="yellow";
-
- if(votes>=3){
-  signal="SUBE";
-  color="green";
- }else if(votes<=-3){
-  signal="BAJA";
+ if(volatility.high){
+  signal="NO OPERAR";
   color="red";
+  reasons.push("BLOQUEADO POR VOLATILIDAD ALTA");
+ }else{
+  const requiredVotes=volatility.medium?4:3;
+  if(votes>=requiredVotes){signal="SUBE";color="green";}
+  else if(votes<=-requiredVotes){signal="BAJA";color="red";}
  }
 
  setText("price",money(last.close));
@@ -505,120 +346,61 @@ function analyze(candles){
  const signalEl=document.getElementById("signal");
  signalEl.textContent=signal;
  signalEl.className=color;
-
- setText("reason",
-  signal==="ESPERAR"
-  ?"No hay suficientes confirmaciones para una señal."
-  :reasons.join(" · ")
- );
-
+ setText("reason",signal==="ESPERAR"?"No hay suficientes confirmaciones para una señal.":reasons.join(" · "));
  setText("analysis",
   "Velas cerradas analizadas: "+candles.length+
   ". RSI: "+rv.toFixed(1)+
   ". MACD: "+(mc.histogram>0?"positivo":"negativo")+
-  ". La lectura puede cambiar con nuevas velas cerradas."
+  ". Volatilidad: "+volatility.level+
+  ". Solo se permiten señales cuando los filtros se cumplen."
  );
-
- return {last,v9,v21,v50,levels};
+ return {last,v9,v21,v50,levels,volatility};
 }
 
 function updateChart(candles,result){
- candleSeries.setData(candles.map(c=>({
-  time:c.time,
-  open:c.open,
-  high:c.high,
-  low:c.low,
-  close:c.close
- })));
-
+ candleSeries.setData(candles.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));
  const closes=candles.map(c=>c.close);
-
  function lineData(period){
-  return ema(closes,period).map(x=>({
-   time:candles[x.index].time,
-   value:x.value
-  }));
+  return ema(closes,period).map(x=>({time:candles[x.index].time,value:x.value}));
  }
-
  ema9Series.setData(lineData(9));
  ema21Series.setData(lineData(21));
  ema50Series.setData(lineData(50));
-
  if(supportLine)candleSeries.removePriceLine(supportLine);
  if(resistanceLine)candleSeries.removePriceLine(resistanceLine);
-
  supportLine=candleSeries.createPriceLine({
-  price:result.levels.support,
-  color:"#27d995",
-  lineWidth:1,
-  lineStyle:2,
-  axisLabelVisible:true,
-  title:"SOPORTE"
+  price:result.levels.support,color:"#27d995",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:"SOPORTE"
  });
-
  resistanceLine=candleSeries.createPriceLine({
-  price:result.levels.resistance,
-  color:"#ff647c",
-  lineWidth:1,
-  lineStyle:2,
-  axisLabelVisible:true,
-  title:"RESISTENCIA"
+  price:result.levels.resistance,color:"#ff647c",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:"RESISTENCIA"
  });
-
  chart.timeScale().fitContent();
 }
 
 async function refresh(){
  if(busy)return;
  busy=true;
-
  try{
   setText("status","Actualizando datos de Coinbase...");
-
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),15000);
-
   let res;
-  try{
-   res=await fetch(API,{
-    cache:"no-store",
-    signal:controller.signal
-   });
-  }finally{
-   clearTimeout(timeout);
-  }
-
+  try{res=await fetch(API,{cache:"no-store",signal:controller.signal});}
+  finally{clearTimeout(timeout);}
   if(!res.ok)throw new Error("Error del servidor: HTTP "+res.status);
-
   const rows=await res.json();
-
-  if(!Array.isArray(rows))
-   throw new Error(rows.error||"Respuesta de datos inválida");
-
+  if(!Array.isArray(rows))throw new Error(rows.error||"Respuesta de datos inválida");
   const candles=aggregate15(rows);
-
   if(candles.length<55){
-   throw new Error(
-    "Solo hay "+candles.length+
-    " velas cerradas. Se necesitan al menos 55 para EMA 50."
-   );
+   throw new Error("Solo hay "+candles.length+" velas cerradas. Se necesitan al menos 55 para EMA 50.");
   }
-
   const result=analyze(candles);
   updateChart(candles,result);
-
-  setText("status",
-   "ONLINE · "+candles.length+
-   " velas cerradas · Actualizado "+
-   new Date().toLocaleTimeString("es-US")
-  );
-
+  setText("status","ONLINE · "+candles.length+" velas cerradas · Actualizado "+new Date().toLocaleTimeString("es-US"));
  }catch(error){
   setText("status","ERROR: "+error.message);
   console.error(error);
- }finally{
-  busy=false;
- }
+ }finally{busy=false;}
 }
 
 window.addEventListener("load",()=>{
@@ -626,12 +408,10 @@ window.addEventListener("load",()=>{
   setText("status","No se pudo cargar la biblioteca de gráficas.");
   return;
  }
-
  initChart();
  refresh();
  setInterval(refresh,15000);
 });
 </script>
-
 </body>
 </html>
