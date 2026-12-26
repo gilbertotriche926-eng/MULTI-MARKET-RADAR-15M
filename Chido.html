@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -106,196 +107,552 @@ Las señales son estimaciones técnicas, no garantías ni asesoría financiera. 
 <script>
 (() => {
 "use strict";
-const API = "https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles?product_id=BTC-USD&granularity=900";
+
+const API = "https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles?product_id=BTC-USD&granularity=60";
 const REFRESH_MS = 15000;
+
 const $ = id => document.getElementById(id);
 const money = n => Number(n).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2});
 const fmt = n => Number(n).toFixed(2);
+
 let chart, candleSeries, ema9Series, ema21Series, ema50Series, supportLine, resistanceLine;
-let lastClosedTime = null;
 
 function initChart(){
  const el=$("chart");
+
  chart=LightweightCharts.createChart(el,{
-  width:el.clientWidth,height:el.clientHeight,
-  layout:{background:{type:"solid",color:"#111a2a"},textColor:"#aebbd0",fontFamily:"-apple-system,Arial"},
-  grid:{vertLines:{color:"#1d2a3d"},horzLines:{color:"#1d2a3d"}},
+  width:el.clientWidth,
+  height:el.clientHeight,
+  layout:{
+   background:{type:"solid",color:"#111a2a"},
+   textColor:"#aebbd0",
+   fontFamily:"-apple-system,Arial"
+  },
+  grid:{
+   vertLines:{color:"#1d2a3d"},
+   horzLines:{color:"#1d2a3d"}
+  },
   rightPriceScale:{borderColor:"#304057"},
-  timeScale:{borderColor:"#304057",timeVisible:true,secondsVisible:false},
+  timeScale:{
+   borderColor:"#304057",
+   timeVisible:true,
+   secondsVisible:false
+  },
   crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
-  localization:{priceFormatter:price=>"$"+price.toLocaleString("en-US",{maximumFractionDigits:2})}
+  localization:{
+   priceFormatter:price=>"$"+price.toLocaleString("en-US",{maximumFractionDigits:2})
+  }
  });
+
  candleSeries=chart.addCandlestickSeries({
-  upColor:"#19c784",downColor:"#ff5d6c",borderUpColor:"#19c784",borderDownColor:"#ff5d6c",
-  wickUpColor:"#19c784",wickDownColor:"#ff5d6c"
+  upColor:"#19c784",
+  downColor:"#ff5d6c",
+  borderUpColor:"#19c784",
+  borderDownColor:"#ff5d6c",
+  wickUpColor:"#19c784",
+  wickDownColor:"#ff5d6c"
  });
- ema9Series=chart.addLineSeries({color:"#f5bd4f",lineWidth:2,priceLineVisible:false,lastValueVisible:true});
- ema21Series=chart.addLineSeries({color:"#58a6ff",lineWidth:2,priceLineVisible:false,lastValueVisible:true});
- ema50Series=chart.addLineSeries({color:"#bd8cff",lineWidth:2,priceLineVisible:false,lastValueVisible:true});
- new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el);
+
+ ema9Series=chart.addLineSeries({
+  color:"#f5bd4f",
+  lineWidth:2,
+  priceLineVisible:false,
+  lastValueVisible:true
+ });
+
+ ema21Series=chart.addLineSeries({
+  color:"#58a6ff",
+  lineWidth:2,
+  priceLineVisible:false,
+  lastValueVisible:true
+ });
+
+ ema50Series=chart.addLineSeries({
+  color:"#bd8cff",
+  lineWidth:2,
+  priceLineVisible:false,
+  lastValueVisible:true
+ });
+
+ new ResizeObserver(()=>{
+  chart.applyOptions({
+   width:el.clientWidth,
+   height:el.clientHeight
+  });
+ }).observe(el);
 }
 
 function extractRows(json){
  if(Array.isArray(json)) return json;
+
  for(const k of ["candles","data","results","result"]) {
   if(Array.isArray(json?.[k])) return json[k];
   if(Array.isArray(json?.[k]?.candles)) return json[k].candles;
  }
+
  throw new Error("El proxy respondió, pero no se encontró una lista de velas.");
 }
+
 function normalize(row){
  let t,l,h,o,c,v;
- if(Array.isArray(row)){[t,l,h,o,c,v]=row;}
- else{
+
+ if(Array.isArray(row)){
+  [t,l,h,o,c,v]=row;
+ }else{
   t=row.time??row.timestamp??row.start??row.t;
-  l=row.low??row.l; h=row.high??row.h; o=row.open??row.o; c=row.close??row.c; v=row.volume??row.v??0;
+  l=row.low??row.l;
+  h=row.high??row.h;
+  o=row.open??row.o;
+  c=row.close??row.c;
+  v=row.volume??row.v??0;
  }
- t=Number(t); if(t>1e12)t=Math.floor(t/1000);
- return {time:t,low:Number(l),high:Number(h),open:Number(o),close:Number(c),volume:Number(v||0)};
+
+ t=Number(t);
+
+ if(t>1e12)t=Math.floor(t/1000);
+
+ return {
+  time:t,
+  low:Number(l),
+  high:Number(h),
+  open:Number(o),
+  close:Number(c),
+  volume:Number(v||0)
+ };
 }
+
 function aggregate15(rows){
  const buckets=new Map();
+
  rows.forEach(c=>{
-  if(!Number.isFinite(c.time)||![c.open,c.high,c.low,c.close].every(Number.isFinite))return;
+  if(!Number.isFinite(c.time)||
+     ![c.open,c.high,c.low,c.close].every(Number.isFinite))return;
+
   const start=Math.floor(c.time/900)*900;
+
   if(!buckets.has(start)) buckets.set(start,[]);
+
   buckets.get(start).push(c);
  });
+
  const now=Math.floor(Date.now()/1000);
- return [...buckets.entries()].sort((a,b)=>a[0]-b[0]).map(([time,arr])=>{
+
+ return [...buckets.entries()]
+ .sort((a,b)=>a[0]-b[0])
+ .map(([time,arr])=>{
   arr.sort((a,b)=>a.time-b.time);
-  return {time,open:arr[0].open,high:Math.max(...arr.map(x=>x.high)),low:Math.min(...arr.map(x=>x.low)),close:arr[arr.length-1].close,volume:arr.reduce((s,x)=>s+x.volume,0)};
- }).filter(c=>c.time+900<=now);
+
+  return {
+   time,
+   open:arr[0].open,
+   high:Math.max(...arr.map(x=>x.high)),
+   low:Math.min(...arr.map(x=>x.low)),
+   close:arr[arr.length-1].close,
+   volume:arr.reduce((s,x)=>s+x.volume,0)
+  };
+ })
+ .filter(c=>c.time+900<=now);
 }
+
 function ema(values,period){
- const out=[]; if(values.length<period)return out;
- const k=2/(period+1); let prev=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ const out=[];
+
+ if(values.length<period)return out;
+
+ const k=2/(period+1);
+
+ let prev=values.slice(0,period)
+ .reduce((a,b)=>a+b,0)/period;
+
  for(let i=0;i<period-1;i++)out.push(null);
+
  out.push(prev);
- for(let i=period;i<values.length;i++){prev=values[i]*k+prev*(1-k);out.push(prev);}
+
+ for(let i=period;i<values.length;i++){
+  prev=values[i]*k+prev*(1-k);
+  out.push(prev);
+ }
+
  return out;
 }
+
 function rsi(values,period=14){
  if(values.length<=period)return null;
+
  let gains=0,losses=0;
- for(let i=1;i<=period;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else losses-=d;}
- let avgG=gains/period,avgL=losses/period;
- for(let i=period+1;i<values.length;i++){let d=values[i]-values[i-1];avgG=(avgG*(period-1)+Math.max(d,0))/period;avgL=(avgL*(period-1)+Math.max(-d,0))/period;}
+
+ for(let i=1;i<=period;i++){
+  let d=values[i]-values[i-1];
+  if(d>0)gains+=d;
+  else losses-=d;
+ }
+
+ let avgG=gains/period;
+ let avgL=losses/period;
+
+ for(let i=period+1;i<values.length;i++){
+  let d=values[i]-values[i-1];
+
+  avgG=(avgG*(period-1)+Math.max(d,0))/period;
+  avgL=(avgL*(period-1)+Math.max(-d,0))/period;
+ }
+
  if(avgL===0)return 100;
+
  return 100-(100/(1+avgG/avgL));
 }
+
 function macdCalc(values){
- const e12=ema(values,12),e26=ema(values,26),line=[];
- for(let i=0;i<values.length;i++)line.push(e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null);
- const valid=line.filter(x=>x!=null),sigValid=ema(valid,9);
- const signal=Array(line.length).fill(null);let j=0;
- for(let i=0;i<line.length;i++)if(line[i]!=null){signal[i]=sigValid[j++]??null;}
+ const e12=ema(values,12);
+ const e26=ema(values,26);
+ const line=[];
+
+ for(let i=0;i<values.length;i++){
+  line.push(e12[i]!=null&&e26[i]!=null?e12[i]-e26[i]:null);
+ }
+
+ const valid=line.filter(x=>x!=null);
+ const sigValid=ema(valid,9);
+ const signal=Array(line.length).fill(null);
+
+ let j=0;
+
+ for(let i=0;i<line.length;i++){
+  if(line[i]!=null){
+   signal[i]=sigValid[j++]??null;
+  }
+ }
+
  const i=line.length-1;
- return {line:line[i],signal:signal[i],hist:line[i]!=null&&signal[i]!=null?line[i]-signal[i]:null};
+
+ return {
+  line:line[i],
+  signal:signal[i],
+  hist:line[i]!=null&&signal[i]!=null?line[i]-signal[i]:null
+ };
 }
+
 function pivots(candles){
  const highs=[],lows=[];
+
  for(let i=2;i<candles.length-2;i++){
   const x=candles[i];
-  if(x.high>candles[i-1].high&&x.high>candles[i-2].high&&x.high>=candles[i+1].high&&x.high>=candles[i+2].high)highs.push(x.high);
-  if(x.low<candles[i-1].low&&x.low<candles[i-2].low&&x.low<=candles[i+1].low&&x.low<=candles[i+2].low)lows.push(x.low);
+
+  if(
+   x.high>candles[i-1].high&&
+   x.high>candles[i-2].high&&
+   x.high>=candles[i+1].high&&
+   x.high>=candles[i+2].high
+  )highs.push(x.high);
+
+  if(
+   x.low<candles[i-1].low&&
+   x.low<candles[i-2].low&&
+   x.low<=candles[i+1].low&&
+   x.low<=candles[i+2].low
+  )lows.push(x.low);
  }
+
  const price=candles[candles.length-1].close;
+
  const below=lows.filter(x=>x<price).sort((a,b)=>b-a);
  const above=highs.filter(x=>x>price).sort((a,b)=>a-b);
- return {support:below[0]??Math.min(...candles.slice(-20).map(x=>x.low)),resistance:above[0]??Math.max(...candles.slice(-20).map(x=>x.high))};
+
+ return {
+  support:below[0]??Math.min(...candles.slice(-20).map(x=>x.low)),
+  resistance:above[0]??Math.max(...candles.slice(-20).map(x=>x.high))
+ };
 }
+
 function candlePattern(c,prev){
- const range=c.high-c.low,body=Math.abs(c.close-c.open);
+ const range=c.high-c.low;
+ const body=Math.abs(c.close-c.open);
+
  if(range<=0)return "Vela sin rango";
- const upper=c.high-Math.max(c.open,c.close),lower=Math.min(c.open,c.close)-c.low;
- const bullish=c.close>c.open,bearish=c.close<c.open;
+
+ const upper=c.high-Math.max(c.open,c.close);
+ const lower=Math.min(c.open,c.close)-c.low;
+
+ const bullish=c.close>c.open;
+
  if(body/range<.1)return "Doji";
+
  if(prev){
-  if(c.close>c.open&&prev.close<prev.open&&c.open<=prev.close&&c.close>=prev.open)return "Envolvente alcista";
-  if(c.close<c.open&&prev.close>prev.open&&c.open>=prev.close&&c.close<=prev.open)return "Envolvente bajista";
+  if(
+   c.close>c.open&&
+   prev.close<prev.open&&
+   c.open<=prev.close&&
+   c.close>=prev.open
+  )return "Envolvente alcista";
+
+  if(
+   c.close<c.open&&
+   prev.close>prev.open&&
+   c.open>=prev.close&&
+   c.close<=prev.open
+  )return "Envolvente bajista";
  }
- if(lower>=body*2&&upper<=body*.7)return bullish?"Martillo":"Martillo invertido";
- if(upper>=body*2&&lower<=body*.7)return "Estrella fugaz / pin bar bajista";
- if(body/range>.85)return bullish?"Vela de impulso alcista":"Vela de impulso bajista";
+
+ if(lower>=body*2&&upper<=body*.7){
+  return bullish?"Martillo":"Martillo invertido";
+ }
+
+ if(upper>=body*2&&lower<=body*.7){
+  return "Estrella fugaz / pin bar bajista";
+ }
+
+ if(body/range>.85){
+  return bullish?"Vela de impulso alcista":"Vela de impulso bajista";
+ }
+
  if(body/range<.25)return "Vela de cuerpo pequeño";
+
  return bullish?"Vela alcista":"Vela bajista";
 }
+
 function analyze(c){
- const closes=c.map(x=>x.close),e9=ema(closes,9),e21=ema(closes,21),e50=ema(closes,50);
- const r=rsi(closes),m=macdCalc(closes),last=c.at(-1),prev=c.at(-2);
+ const closes=c.map(x=>x.close);
+
+ const e9=ema(closes,9);
+ const e21=ema(closes,21);
+ const e50=ema(closes,50);
+
+ const r=rsi(closes);
+ const m=macdCalc(closes);
+
+ const last=c.at(-1);
+ const prev=c.at(-2);
+
  const pattern=candlePattern(last,prev);
- const trend=e9.at(-1)>e21.at(-1)&&e21.at(-1)>e50.at(-1)?1:e9.at(-1)<e21.at(-1)&&e21.at(-1)<e50.at(-1)?-1:0;
- let score=0,notes=[];
- if(trend===1){score+=2;notes.push("EMA 9 > 21 > 50");}
- else if(trend===-1){score-=2;notes.push("EMA 9 < 21 < 50");}
- if(m.hist>0){score+=1;notes.push("MACD positivo");}else if(m.hist<0){score-=1;notes.push("MACD negativo");}
- if(r>50&&r<70){score+=1;notes.push("RSI favorece compradores");}
- else if(r<50&&r>30){score-=1;notes.push("RSI favorece vendedores");}
- if(last.close>last.open){score+=1;notes.push("última vela alcista");}else if(last.close<last.open){score-=1;notes.push("última vela bajista");}
+
+ const trend=
+  e9.at(-1)>e21.at(-1)&&e21.at(-1)>e50.at(-1)?1:
+  e9.at(-1)<e21.at(-1)&&e21.at(-1)<e50.at(-1)?-1:0;
+
+ let score=0;
+ let notes=[];
+
+ if(trend===1){
+  score+=2;
+  notes.push("EMA 9 > 21 > 50");
+ }else if(trend===-1){
+  score-=2;
+  notes.push("EMA 9 < 21 < 50");
+ }
+
+ if(m.hist>0){
+  score+=1;
+  notes.push("MACD positivo");
+ }else if(m.hist<0){
+  score-=1;
+  notes.push("MACD negativo");
+ }
+
+ if(r>50&&r<70){
+  score+=1;
+  notes.push("RSI favorece compradores");
+ }else if(r<50&&r>30){
+  score-=1;
+  notes.push("RSI favorece vendedores");
+ }
+
+ if(last.close>last.open){
+  score+=1;
+  notes.push("última vela alcista");
+ }else if(last.close<last.open){
+  score-=1;
+  notes.push("última vela bajista");
+ }
+
  if(pattern==="Envolvente alcista"||pattern==="Martillo")score+=1;
+
  if(pattern==="Envolvente bajista"||pattern==="Estrella fugaz / pin bar bajista")score-=1;
+
  const strength=Math.min(100,Math.round(50+Math.abs(score)*8));
- const direction=score>=3?"SUBE":score<=-3?"BAJA":"ESPERAR";
+
+ const direction=
+  score>=3?"SUBE":
+  score<=-3?"BAJA":"ESPERAR";
+
  const p=pivots(c);
- return {e9,e21,e50,r,m,pattern,trend,score,strength,direction,notes,p,last,prev};
+
+ return {
+  e9,e21,e50,r,m,pattern,trend,
+  score,strength,direction,notes,p,last,prev
+ };
 }
+
 function render(c){
- const a=analyze(c),last=a.last,prev=a.prev;
+ const a=analyze(c);
+ const last=a.last;
+ const prev=a.prev;
+
  candleSeries.setData(c);
- const lineData=(arr)=>arr.map((v,i)=>v==null?null:{time:c[i].time,value:v}).filter(Boolean);
- ema9Series.setData(lineData(a.e9));ema21Series.setData(lineData(a.e21));ema50Series.setData(lineData(a.e50));
+
+ const lineData=arr=>
+  arr.map((v,i)=>v==null?null:{time:c[i].time,value:v})
+  .filter(Boolean);
+
+ ema9Series.setData(lineData(a.e9));
+ ema21Series.setData(lineData(a.e21));
+ ema50Series.setData(lineData(a.e50));
+
  if(supportLine)candleSeries.removePriceLine(supportLine);
  if(resistanceLine)candleSeries.removePriceLine(resistanceLine);
- supportLine=candleSeries.createPriceLine({price:a.p.support,color:"#19c784",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:"SOPORTE"});
- resistanceLine=candleSeries.createPriceLine({price:a.p.resistance,color:"#ff5d6c",lineWidth:1,lineStyle:2,axisLabelVisible:true,title:"RESISTENCIA"});
- candleSeries.setMarkers([{time:last.time,position:last.close>=last.open?"aboveBar":"belowBar",color:"#f5bd4f",shape:last.close>=last.open?"arrowUp":"arrowDown",text:a.pattern}]);
+
+ supportLine=candleSeries.createPriceLine({
+  price:a.p.support,
+  color:"#19c784",
+  lineWidth:1,
+  lineStyle:2,
+  axisLabelVisible:true,
+  title:"SOPORTE"
+ });
+
+ resistanceLine=candleSeries.createPriceLine({
+  price:a.p.resistance,
+  color:"#ff5d6c",
+  lineWidth:1,
+  lineStyle:2,
+  axisLabelVisible:true,
+  title:"RESISTENCIA"
+ });
+
+ candleSeries.setMarkers([{
+  time:last.time,
+  position:last.close>=last.open?"aboveBar":"belowBar",
+  color:"#f5bd4f",
+  shape:last.close>=last.open?"arrowUp":"arrowDown",
+  text:a.pattern
+ }]);
+
  chart.timeScale().fitContent();
 
  $("price").textContent=money(last.close);
- $("updated").textContent="Actualizado "+new Date().toLocaleTimeString("es-US",{hour:"numeric",minute:"2-digit",second:"2-digit"});
- $("change").textContent=prev?((last.close-prev.close)/prev.close*100).toFixed(2)+"% vs. cierre anterior":"";
- $("emaState").textContent=a.trend===1?"ALCISTA":a.trend===-1?"BAJISTA":"MIXTA";
- $("emaState").className="v "+(a.trend===1?"up":a.trend===-1?"down":"");
- $("emaValues").textContent=`${fmt(a.e9.at(-1))} / ${fmt(a.e21.at(-1))} / ${fmt(a.e50.at(-1))}`;
+
+ $("updated").textContent="Actualizado "+
+ new Date().toLocaleTimeString("es-US",{
+  hour:"numeric",minute:"2-digit",second:"2-digit"
+ });
+
+ $("change").textContent=prev?
+ ((last.close-prev.close)/prev.close*100).toFixed(2)+"% vs. cierre anterior":"";
+
+ $("emaState").textContent=
+  a.trend===1?"ALCISTA":a.trend===-1?"BAJISTA":"MIXTA";
+
+ $("emaState").className=
+  "v "+(a.trend===1?"up":a.trend===-1?"down":"");
+
+ $("emaValues").textContent=
+  `${fmt(a.e9.at(-1))} / ${fmt(a.e21.at(-1))} / ${fmt(a.e50.at(-1))}`;
+
  $("rsi").textContent=fmt(a.r);
- $("rsiNote").textContent=a.r>=70?"Sobrecompra":a.r<=30?"Sobreventa":a.r>=50?"Zona compradora":"Zona vendedora";
- $("macd").textContent=a.m.hist==null?"Calculando":a.m.hist.toFixed(3);
- $("macdNote").textContent=a.m.hist>0?"Histograma positivo":a.m.hist<0?"Histograma negativo":"Sin lectura";
- $("strength").textContent=a.strength+"/100";$("strengthBar").style.width=a.strength+"%";
- $("support").textContent=money(a.p.support);$("resistance").textContent=money(a.p.resistance);
+
+ $("rsiNote").textContent=
+  a.r>=70?"Sobrecompra":
+  a.r<=30?"Sobreventa":
+  a.r>=50?"Zona compradora":"Zona vendedora";
+
+ $("macd").textContent=
+  a.m.hist==null?"Calculando":a.m.hist.toFixed(3);
+
+ $("macdNote").textContent=
+  a.m.hist>0?"Histograma positivo":
+  a.m.hist<0?"Histograma negativo":"Sin lectura";
+
+ $("strength").textContent=a.strength+"/100";
+ $("strengthBar").style.width=a.strength+"%";
+
+ $("support").textContent=money(a.p.support);
+ $("resistance").textContent=money(a.p.resistance);
+
  $("pattern").textContent=a.pattern;
- $("candleTime").textContent=new Date(last.time*1000).toLocaleString("es-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
- $("lastDirection").textContent=last.close>last.open?"ALCISTA":last.close<last.open?"BAJISTA":"NEUTRAL";
- $("lastDirection").className=last.close>last.open?"up":last.close<last.open?"down":"";
+
+ $("candleTime").textContent=
+  new Date(last.time*1000).toLocaleString("es-US",{
+   month:"short",day:"numeric",hour:"numeric",minute:"2-digit"
+  });
+
+ $("lastDirection").textContent=
+  last.close>last.open?"ALCISTA":
+  last.close<last.open?"BAJISTA":"NEUTRAL";
+
+ $("lastDirection").className=
+  last.close>last.open?"up":last.close<last.open?"down":"";
+
  $("nextMove").textContent=a.direction;
- $("nextMove").className=a.direction==="SUBE"?"up":a.direction==="BAJA"?"down":"wait";
- $("confirmation").textContent=`${Math.abs(a.score)} factores netos · ${a.notes.length} lecturas`;
- $("signal").textContent=a.direction;$("signal").className="signal "+(a.direction==="SUBE"?"up":a.direction==="BAJA"?"down":"wait");
- $("signalReason").textContent=a.direction==="ESPERAR"?"Los indicadores no muestran suficiente alineación. No se fuerza una señal.":`Lecturas: ${a.notes.join(" · ")}. Espera siempre la confirmación de la siguiente vela.`;
- $("liveState").textContent="DATOS ACTUALIZADOS";$("liveState").className="pill live";
- $("status").textContent=`OK · ${c.length} velas cerradas de 15m · Próxima actualización automática en ${REFRESH_MS/1000}s.`;
- lastClosedTime=last.time;
+
+ $("nextMove").className=
+  a.direction==="SUBE"?"up":
+  a.direction==="BAJA"?"down":"wait";
+
+ $("confirmation").textContent=
+  `${Math.abs(a.score)} factores netos · ${a.notes.length} lecturas`;
+
+ $("signal").textContent=a.direction;
+
+ $("signal").className=
+  "signal "+(a.direction==="SUBE"?"up":
+  a.direction==="BAJA"?"down":"wait");
+
+ $("signalReason").textContent=
+  a.direction==="ESPERAR"?
+  "Los indicadores no muestran suficiente alineación. No se fuerza una señal.":
+  `Lecturas: ${a.notes.join(" · ")}. Espera siempre la confirmación de la siguiente vela.`;
+
+ $("liveState").textContent="DATOS ACTUALIZADOS";
+ $("liveState").className="pill live";
+
+ $("status").textContent=
+  `OK · ${c.length} velas cerradas de 15m · Próxima actualización automática en ${REFRESH_MS/1000}s.`;
 }
+
 async function load(){
  try{
-  $("status").textContent="Consultando Coinbase a través de tu proxy…";
+  $("status").textContent=
+   "Consultando Coinbase a través de tu proxy…";
+
   const response=await fetch(API,{cache:"no-store"});
-  if(!response.ok)throw new Error("HTTP "+response.status+" desde el proxy");
+
+  if(!response.ok){
+   throw new Error("HTTP "+response.status+" desde el proxy");
+  }
+
   const json=await response.json();
-  const rows=extractRows(json).map(normalize).filter(x=>x.time>0).sort((a,b)=>a.time-b.time);
+
+  const rows=extractRows(json)
+   .map(normalize)
+   .filter(x=>x.time>0)
+   .sort((a,b)=>a.time-b.time);
+
   const candles=aggregate15(rows);
-  if(candles.length<55)throw new Error(`Solo hay ${candles.length} velas cerradas. Se necesitan al menos 55 para EMA 50 y análisis.`);
+
+  if(candles.length<55){
+   throw new Error(
+    `Solo hay ${candles.length} velas cerradas. Se necesitan al menos 55 para EMA 50 y análisis.`
+   );
+  }
+
   render(candles.slice(-120));
+
  }catch(err){
-  $("liveState").textContent="SIN CONEXIÓN";$("liveState").className="pill";
-  $("status").textContent="No se pudieron cargar datos: "+err.message+". Comprueba que el proxy siga activo y que devuelva velas Coinbase.";
+  $("liveState").textContent="SIN CONEXIÓN";
+  $("liveState").className="pill";
+
+  $("status").textContent=
+   "No se pudieron cargar datos: "+err.message+
+   ". Comprueba que el proxy siga activo y que devuelva velas Coinbase.";
  }
 }
+
 initChart();
 load();
+
 setInterval(load,REFRESH_MS);
+
 $("refresh").addEventListener("click",load);
+
 })();
 </script>
 </body>
