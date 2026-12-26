@@ -1,213 +1,637 @@
 
-const COINBASE = "https://api.exchange.coinbase.com";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Content-Type": "application/json; charset=utf-8",
-  "Cache-Control": "no-store"
-};
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC QUANT RADAR 15M PRO</title>
 
-function response(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: CORS
-  });
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080e19;color:#e8eef9;
+ font-family:Arial,sans-serif;padding:14px
+}
+header{text-align:center;margin-bottom:15px}
+h1{font-size:22px;margin:5px;color:#65b8ff}
+.sub{font-size:12px;color:#8b9bb2}
+.panel{
+ background:#111c2d;border:1px solid #263750;
+ border-radius:12px;padding:13px;margin-bottom:12px
+}
+.grid{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:9px
+}
+.metric{
+ background:#0b1524;padding:12px;border-radius:9px;
+ min-width:0
+}
+.metric small{color:#8fa3bd;font-size:11px}
+.metric strong{
+ display:block;font-size:18px;margin-top:6px;
+ overflow-wrap:anywhere
+}
+.green{color:#27d995}
+.red{color:#ff647c}
+.yellow{color:#ffc857}
+.blue{color:#65b8ff}
+#chart{height:390px;width:100%}
+#status{font-size:13px;color:#ffc857}
+#signal{
+ font-size:23px;font-weight:bold;margin:8px 0
+}
+.tag{
+ display:inline-block;background:#20344d;
+ padding:5px 9px;border-radius:6px;
+ font-size:11px;margin:3px
+}
+.section-title{font-size:14px;color:#65b8ff;margin-bottom:10px}
+footer{text-align:center;color:#71839d;font-size:11px;padding:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>₿ BTC QUANT RADAR 15M</h1>
+<div class="sub">ANÁLISIS TÉCNICO · VELAS CERRADAS · SOLO SEÑALES MANUALES</div>
+</header>
+
+<div class="panel">
+ <div id="status">Conectando con Coinbase...</div>
+ <div class="grid" style="margin-top:10px">
+  <div class="metric">
+   <small>PRECIO BTC</small>
+   <strong id="price" class="blue">--</strong>
+  </div>
+  <div class="metric">
+   <small>ÚLTIMA VELA 15M</small>
+   <strong id="lastTime">--</strong>
+  </div>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="section-title">GRÁFICA BTC · 15 MINUTOS</div>
+ <div id="chart"></div>
+ <div style="margin-top:8px">
+  <span class="tag">EMA 9</span>
+  <span class="tag">EMA 21</span>
+  <span class="tag">EMA 50</span>
+  <span class="tag">SOPORTE</span>
+  <span class="tag">RESISTENCIA</span>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="section-title">PREDICCIÓN TÉCNICA</div>
+ <div id="signal" class="yellow">ESPERANDO DATOS</div>
+ <div id="reason" class="sub">Analizando velas cerradas...</div>
+ <div class="grid" style="margin-top:12px">
+  <div class="metric">
+   <small>FUERZA TÉCNICA</small>
+   <strong id="strength">--</strong>
+  </div>
+  <div class="metric">
+   <small>TENDENCIA</small>
+   <strong id="trend">--</strong>
+  </div>
+ </div>
+ <p class="sub">La fuerza técnica es una puntuación de indicadores, no una probabilidad de acierto.</p>
+</div>
+
+<div class="panel">
+ <div class="section-title">INDICADORES</div>
+ <div class="grid">
+  <div class="metric">
+   <small>EMA 9</small>
+   <strong id="ema9">--</strong>
+  </div>
+  <div class="metric">
+   <small>EMA 21</small>
+   <strong id="ema21">--</strong>
+  </div>
+  <div class="metric">
+   <small>EMA 50</small>
+   <strong id="ema50">--</strong>
+  </div>
+  <div class="metric">
+   <small>RSI 14</small>
+   <strong id="rsi">--</strong>
+  </div>
+  <div class="metric">
+   <small>MACD</small>
+   <strong id="macd">--</strong>
+  </div>
+  <div class="metric">
+   <small>SEÑAL MACD</small>
+   <strong id="macdSignal">--</strong>
+  </div>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="section-title">SOPORTE Y RESISTENCIA</div>
+ <div class="grid">
+  <div class="metric">
+   <small>SOPORTE</small>
+   <strong id="support" class="green">--</strong>
+  </div>
+  <div class="metric">
+   <small>RESISTENCIA</small>
+   <strong id="resistance" class="red">--</strong>
+  </div>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="section-title">PATRÓN DE LA ÚLTIMA VELA</div>
+ <strong id="pattern">Esperando datos...</strong>
+ <p class="sub" id="patternInfo"></p>
+</div>
+
+<div class="panel">
+ <div class="section-title">LECTURA DEL MERCADO</div>
+ <div id="analysis" class="sub">Esperando suficientes velas...</div>
+</div>
+
+<footer>
+BTC QUANT RADAR PRO · DATOS COINBASE<br>
+Solo análisis informativo · Sin órdenes automáticas
+</footer>
+
+<script>
+"use strict";
+
+const API =
+"https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles?product_id=BTC-USD&granularity=60&limit=900";
+
+let chart;
+let candleSeries;
+let ema9Series;
+let ema21Series;
+let ema50Series;
+let supportLine;
+let resistanceLine;
+let busy=false;
+
+function initChart(){
+ const el=document.getElementById("chart");
+
+ chart=LightweightCharts.createChart(el,{
+  width:el.clientWidth,
+  height:390,
+  layout:{
+   background:{color:"#111c2d"},
+   textColor:"#c6d5e8"
+  },
+  grid:{
+   vertLines:{color:"#1d2a3d"},
+   horzLines:{color:"#1d2a3d"}
+  },
+  rightPriceScale:{borderColor:"#34445c"},
+  timeScale:{
+   borderColor:"#34445c",
+   timeVisible:true,
+   secondsVisible:false
+  },
+  crosshair:{mode:1}
+ });
+
+ candleSeries=chart.addCandlestickSeries({
+  upColor:"#18c98b",
+  downColor:"#f05270",
+  borderUpColor:"#18c98b",
+  borderDownColor:"#f05270",
+  wickUpColor:"#18c98b",
+  wickDownColor:"#f05270"
+ });
+
+ ema9Series=chart.addLineSeries({
+  color:"#ffd166",lineWidth:2,
+  title:"EMA 9"
+ });
+ ema21Series=chart.addLineSeries({
+  color:"#45b8ff",lineWidth:2,
+  title:"EMA 21"
+ });
+ ema50Series=chart.addLineSeries({
+  color:"#c18aff",lineWidth:2,
+  title:"EMA 50"
+ });
+
+ new ResizeObserver(()=>{
+  chart.applyOptions({width:el.clientWidth});
+ }).observe(el);
 }
 
-function iso(seconds) {
-  return new Date(seconds * 1000).toISOString();
+function ema(values,period){
+ const result=[];
+ if(values.length<period)return result;
+
+ const k=2/(period+1);
+ let current=values.slice(0,period)
+  .reduce((a,b)=>a+b,0)/period;
+
+ result.push({
+  index:period-1,value:current
+ });
+
+ for(let i=period;i<values.length;i++){
+  current=values[i]*k+current*(1-k);
+  result.push({index:i,value:current});
+ }
+ return result;
 }
 
-async function fetchChunk(product, granularity, start, end) {
-  const url = new URL(
-    `${COINBASE}/products/${encodeURIComponent(product)}/candles`
-  );
+function rsi(values,period=14){
+ if(values.length<=period)return null;
 
-  url.searchParams.set("granularity", String(granularity));
-  url.searchParams.set("start", iso(start));
-  url.searchParams.set("end", iso(end));
+ let gains=0,losses=0;
 
-  let lastError;
+ for(let i=1;i<=period;i++){
+  const d=values[i]-values[i-1];
+  if(d>0)gains+=d;
+  else losses-=d;
+ }
 
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const res = await fetch(url.toString(), {
-        headers: {
-          "Accept": "application/json",
-          "User-Agent": "BTC-QUANT-RADAR-PROXY/2.0"
-        }
-      });
+ let avgGain=gains/period;
+ let avgLoss=losses/period;
 
-      if (res.status === 429 || res.status >= 500) {
-        lastError = `Coinbase HTTP ${res.status}`;
+ for(let i=period+1;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  avgGain=(avgGain*(period-1)+Math.max(d,0))/period;
+  avgLoss=(avgLoss*(period-1)+Math.max(-d,0))/period;
+ }
 
-        await new Promise(resolve =>
-          setTimeout(resolve, 500 * (attempt + 1))
-        );
-
-        continue;
-      }
-
-      if (!res.ok) {
-        throw new Error(`Coinbase HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
-
-      if (!Array.isArray(data)) {
-        throw new Error("Formato de velas inválido");
-      }
-
-      return data;
-
-    } catch (error) {
-      lastError = error.message;
-
-      if (attempt === 3) break;
-
-      await new Promise(resolve =>
-        setTimeout(resolve, 500 * (attempt + 1))
-      );
-    }
-  }
-
-  throw new Error(lastError || "Error consultando Coinbase");
+ if(avgLoss===0)return 100;
+ return 100-(100/(1+avgGain/avgLoss));
 }
 
-async function getCandles(request) {
-  const url = new URL(request.url);
+function macd(values){
+ const fast=ema(values,12);
+ const slow=ema(values,26);
 
-  const product =
-    url.searchParams.get("product_id") || "BTC-USD";
+ if(!fast.length||!slow.length)return null;
 
-  const granularity = Number(
-    url.searchParams.get("granularity") || 60
-  );
+ const line=[];
+ const start=25;
 
-  const requested = Number(
-    url.searchParams.get("limit") || 900
-  );
+ for(let i=start;i<values.length;i++){
+  const f=fast.find(x=>x.index===i);
+  const s=slow.find(x=>x.index===i);
+  if(f&&s)line.push({index:i,value:f.value-s.value});
+ }
 
-  if (!/^[A-Z0-9-]+$/.test(product)) {
-    return response({ error: "Producto inválido" }, 400);
-  }
+ if(line.length<9)return null;
 
-  if (![60, 300, 900].includes(granularity)) {
-    return response({
-      error: "Granularity permitido: 60, 300 o 900"
-    }, 400);
-  }
+ const sig=ema(line.map(x=>x.value),9);
+ if(!sig.length)return null;
 
-  const limit = Math.min(
-    1800,
-    Math.max(100, requested)
-  );
-
-  const now = Math.floor(Date.now() / 1000);
-
-  const end = Math.floor(now / granularity) * granularity;
-  const start = end - limit * granularity;
-
-  const chunkSize = 300 * granularity;
-  const all = new Map();
-
-  try {
-    // Coinbase permite hasta 300 velas por consulta.
-    // Dividimos el historial en varias consultas.
-
-    for (
-      let chunkStart = start;
-      chunkStart < end;
-      chunkStart += chunkSize
-    ) {
-      const chunkEnd = Math.min(
-        chunkStart + chunkSize,
-        end
-      );
-
-      const candles = await fetchChunk(
-        product,
-        granularity,
-        chunkStart,
-        chunkEnd
-      );
-
-      for (const candle of candles) {
-        if (!Array.isArray(candle) || candle.length < 6) {
-          continue;
-        }
-
-        const timestamp = Number(candle[0]);
-
-        if (
-          Number.isFinite(timestamp) &&
-          timestamp >= start &&
-          timestamp < end
-        ) {
-          all.set(timestamp, candle);
-        }
-      }
-    }
-
-    const result = [...all.values()]
-      .sort((a, b) => Number(a[0]) - Number(b[0]));
-
-    if (result.length === 0) {
-      return response({
-        error: "Coinbase no devolvió velas",
-        product,
-        granularity
-      }, 502);
-    }
-
-    return response(result);
-
-  } catch (error) {
-    return response({
-      error: error.message,
-      product,
-      granularity
-    }, 502);
-  }
+ return {
+  value:line[line.length-1].value,
+  signal:sig[sig.length-1].value,
+  histogram:line[line.length-1].value-sig[sig.length-1].value
+ };
 }
 
-export default {
-  async fetch(request) {
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: CORS
-      });
-    }
+function aggregate15(rows){
+ const groups=new Map();
 
-    if (request.method !== "GET") {
-      return response({
-        error: "Método no permitido"
-      }, 405);
-    }
+ for(const r of rows){
+  if(!Array.isArray(r)||r.length<6)continue;
 
-    const url = new URL(request.url);
+  const t=Number(r[0]);
+  const key=Math.floor(t/900)*900;
 
-    if (url.pathname === "/candles") {
-      return getCandles(request);
-    }
-
-    if (url.pathname === "/") {
-      return response({
-        bot: "BTC QUANT AI RADAR PROXY",
-        status: "ONLINE",
-        source: "Coinbase",
-        mode: "READ ONLY",
-        automatic_orders: false,
-        default_granularity: 60,
-        default_limit: 900
-      });
-    }
-
-    return response({
-      error: "Ruta no encontrada"
-    }, 404);
+  if(!groups.has(key)){
+   groups.set(key,{
+    time:key,
+    open:Number(r[3]),
+    high:Number(r[2]),
+    low:Number(r[1]),
+    close:Number(r[4]),
+    volume:Number(r[5])
+   });
+  }else{
+   const c=groups.get(key);
+   c.high=Math.max(c.high,Number(r[2]));
+   c.low=Math.min(c.low,Number(r[1]));
+   c.close=Number(r[4]);
+   c.volume+=Number(r[5]);
   }
-};
+ }
+
+ const now=Math.floor(Date.now()/1000);
+
+ return [...groups.values()]
+  .filter(c=>
+   c.time+900<=now &&
+   [c.open,c.high,c.low,c.close].every(Number.isFinite)
+  )
+  .sort((a,b)=>a.time-b.time);
+}
+
+function detectPattern(c,previous){
+ const body=Math.abs(c.close-c.open);
+ const range=c.high-c.low;
+ const upper=c.high-Math.max(c.open,c.close);
+ const lower=Math.min(c.open,c.close)-c.low;
+
+ if(range===0)return ["Vela sin rango","Sin movimiento apreciable"];
+
+ if(body/range<0.10)
+  return ["Doji","Indecisión entre compradores y vendedores"];
+
+ if(lower>body*2&&upper<body)
+  return ["Martillo","Posible rechazo de precios bajos"];
+
+ if(upper>body*2&&lower<body)
+  return ["Estrella fugaz","Posible rechazo de precios altos"];
+
+ if(previous){
+  if(c.close>c.open&&previous.close<previous.open&&
+     c.open<=previous.close&&c.close>=previous.open)
+   return ["Envolvente alcista","Los compradores dominan la vela"];
+
+  if(c.close< c.open&&previous.close>previous.open&&
+     c.open>=previous.close&&c.close<=previous.open)
+   return ["Envolvente bajista","Los vendedores dominan la vela"];
+ }
+
+ if(body/range>0.75&&c.close>c.open)
+  return ["Vela alcista fuerte","Presión compradora"];
+
+ if(body/range>0.75&&c.close<c.open)
+  return ["Vela bajista fuerte","Presión vendedora"];
+
+ return ["Vela normal","Sin patrón destacado"];
+}
+
+function findLevels(candles){
+ const recent=candles.slice(-40);
+ const lows=[];
+ const highs=[];
+
+ for(let i=2;i<recent.length-2;i++){
+  const c=recent[i];
+
+  if(c.low<recent[i-1].low&&
+     c.low<recent[i-2].low&&
+     c.low<recent[i+1].low&&
+     c.low<recent[i+2].low)lows.push(c.low);
+
+  if(c.high>recent[i-1].high&&
+     c.high>recent[i-2].high&&
+     c.high>recent[i+1].high&&
+     c.high>recent[i+2].high)highs.push(c.high);
+ }
+
+ const price=recent[recent.length-1].close;
+
+ const below=lows.filter(x=>x<price);
+ const above=highs.filter(x=>x>price);
+
+ return {
+  support:below.length?Math.max(...below):Math.min(...recent.map(x=>x.low)),
+  resistance:above.length?Math.min(...above):Math.max(...recent.map(x=>x.high))
+ };
+}
+
+function money(v){
+ return "$"+Number(v).toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
+
+function timeText(t){
+ return new Date(t*1000).toLocaleString("es-US",{
+  hour:"2-digit",minute:"2-digit",
+  month:"short",day:"numeric"
+ });
+}
+
+function setText(id,value){
+ document.getElementById(id).textContent=value;
+}
+
+function analyze(candles){
+ const closes=candles.map(c=>c.close);
+
+ const e9=ema(closes,9);
+ const e21=ema(closes,21);
+ const e50=ema(closes,50);
+ const rv=rsi(closes);
+ const mc=macd(closes);
+
+ if(!e9.length||!e21.length||!e50.length||rv===null||!mc)
+  throw new Error("Faltan velas para completar los indicadores");
+
+ const last=candles[candles.length-1];
+ const previous=candles[candles.length-2];
+
+ const v9=e9[e9.length-1].value;
+ const v21=e21[e21.length-1].value;
+ const v50=e50[e50.length-1].value;
+
+ const levels=findLevels(candles);
+ const pattern=detectPattern(last,previous);
+
+ let votes=0;
+ const reasons=[];
+
+ if(last.close>v9&&v9>v21){
+  votes++;reasons.push("EMA 9 sobre EMA 21");
+ }else if(last.close<v9&&v9<v21){
+  votes--;reasons.push("EMA 9 bajo EMA 21");
+ }
+
+ if(last.close>v50){
+  votes++;reasons.push("Precio sobre EMA 50");
+ }else{
+  votes--;reasons.push("Precio bajo EMA 50");
+ }
+
+ if(mc.histogram>0){
+  votes++;reasons.push("MACD positivo");
+ }else{
+  votes--;reasons.push("MACD negativo");
+ }
+
+ if(rv>=52&&rv<70){
+  votes++;reasons.push("RSI favorece compradores");
+ }else if(rv<48&&rv>30){
+  votes--;reasons.push("RSI favorece vendedores");
+ }
+
+ if(last.close>last.open)votes+=0.5;
+ else if(last.close<last.open)votes-=0.5;
+
+ const strength=Math.round(Math.min(100,
+  Math.abs(votes)/4.5*100
+ ));
+
+ let signal="ESPERAR";
+ let color="yellow";
+
+ if(votes>=3){
+  signal="SUBE";
+  color="green";
+ }else if(votes<=-3){
+  signal="BAJA";
+  color="red";
+ }
+
+ setText("price",money(last.close));
+ setText("lastTime",timeText(last.time));
+ setText("ema9",money(v9));
+ setText("ema21",money(v21));
+ setText("ema50",money(v50));
+ setText("rsi",rv.toFixed(2));
+ setText("macd",mc.value.toFixed(4));
+ setText("macdSignal",mc.signal.toFixed(4));
+ setText("support",money(levels.support));
+ setText("resistance",money(levels.resistance));
+ setText("pattern",pattern[0]);
+ setText("patternInfo",pattern[1]);
+ setText("strength",strength+"/100");
+ setText("trend",votes>0?"ALCISTA":votes<0?"BAJISTA":"LATERAL");
+
+ const signalEl=document.getElementById("signal");
+ signalEl.textContent=signal;
+ signalEl.className=color;
+
+ setText("reason",
+  signal==="ESPERAR"
+  ?"No hay suficientes confirmaciones para una señal."
+  :reasons.join(" · ")
+ );
+
+ setText("analysis",
+  "Velas cerradas analizadas: "+candles.length+
+  ". RSI: "+rv.toFixed(1)+
+  ". MACD: "+(mc.histogram>0?"positivo":"negativo")+
+  ". La lectura puede cambiar con nuevas velas cerradas."
+ );
+
+ return {last,v9,v21,v50,levels};
+}
+
+function updateChart(candles,result){
+ candleSeries.setData(candles.map(c=>({
+  time:c.time,
+  open:c.open,
+  high:c.high,
+  low:c.low,
+  close:c.close
+ })));
+
+ const closes=candles.map(c=>c.close);
+
+ function lineData(period){
+  return ema(closes,period).map(x=>({
+   time:candles[x.index].time,
+   value:x.value
+  }));
+ }
+
+ ema9Series.setData(lineData(9));
+ ema21Series.setData(lineData(21));
+ ema50Series.setData(lineData(50));
+
+ if(supportLine)candleSeries.removePriceLine(supportLine);
+ if(resistanceLine)candleSeries.removePriceLine(resistanceLine);
+
+ supportLine=candleSeries.createPriceLine({
+  price:result.levels.support,
+  color:"#27d995",
+  lineWidth:1,
+  lineStyle:2,
+  axisLabelVisible:true,
+  title:"SOPORTE"
+ });
+
+ resistanceLine=candleSeries.createPriceLine({
+  price:result.levels.resistance,
+  color:"#ff647c",
+  lineWidth:1,
+  lineStyle:2,
+  axisLabelVisible:true,
+  title:"RESISTENCIA"
+ });
+
+ chart.timeScale().fitContent();
+}
+
+async function refresh(){
+ if(busy)return;
+ busy=true;
+
+ try{
+  setText("status","Actualizando datos de Coinbase...");
+
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+
+  let res;
+  try{
+   res=await fetch(API,{
+    cache:"no-store",
+    signal:controller.signal
+   });
+  }finally{
+   clearTimeout(timeout);
+  }
+
+  if(!res.ok)throw new Error("Error del servidor: HTTP "+res.status);
+
+  const rows=await res.json();
+
+  if(!Array.isArray(rows))
+   throw new Error(rows.error||"Respuesta de datos inválida");
+
+  const candles=aggregate15(rows);
+
+  if(candles.length<55){
+   throw new Error(
+    "Solo hay "+candles.length+
+    " velas cerradas. Se necesitan al menos 55 para EMA 50."
+   );
+  }
+
+  const result=analyze(candles);
+  updateChart(candles,result);
+
+  setText("status",
+   "ONLINE · "+candles.length+
+   " velas cerradas · Actualizado "+
+   new Date().toLocaleTimeString("es-US")
+  );
+
+ }catch(error){
+  setText("status","ERROR: "+error.message);
+  console.error(error);
+ }finally{
+  busy=false;
+ }
+}
+
+window.addEventListener("load",()=>{
+ if(typeof LightweightCharts==="undefined"){
+  setText("status","No se pudo cargar la biblioteca de gráficas.");
+  return;
+ }
+
+ initChart();
+ refresh();
+ setInterval(refresh,15000);
+});
+</script>
+
+</body>
+</html>
