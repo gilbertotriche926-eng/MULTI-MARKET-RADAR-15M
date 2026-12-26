@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#080d18">
+<title>BTC RADAR PRO 15M</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2b;--line:#263751;--text:#eaf1ff;--muted:#8fa2bd;--green:#28e0a1;--red:#ff647c;--yellow:#ffd36b;--blue:#68a9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#192d50 0,#080d18 45%);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}h1{font-size:19px;margin:0;letter-spacing:.7px}small,.muted{color:var(--muted)}.live{color:var(--green);font-size:11px;border:1px solid #1c795f;padding:5px 8px;border-radius:20px}
+.panel{background:linear-gradient(145deg,#111d30,#0d1524);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:12px;box-shadow:0 8px 25px #0005}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.price{font-size:27px;font-weight:800;letter-spacing:-.7px}.change{font-size:12px;color:var(--muted);margin-top:4px}
+.pills{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.pill,button{background:#17263d;color:#dce8fb;border:1px solid #304665;border-radius:9px;padding:8px 11px;font-weight:700;font-size:12px}.pill.active,button.active{background:#244b76;border-color:#68a9ff}
+.chartwrap{height:300px;position:relative;width:100%;overflow:hidden}canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{background:#0b1422;border:1px solid #22334d;border-radius:11px;padding:11px}.metric label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}.metric strong{font-size:17px}.signal{font-size:24px;font-weight:900}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}
+.bar{height:7px;background:#25344a;border-radius:10px;overflow:hidden;margin-top:8px}.bar span{height:100%;display:block;width:0;background:linear-gradient(90deg,#ff647c,#ffd36b,#28e0a1)}
+table{width:100%;border-collapse:collapse;font-size:12px}td{padding:8px 2px;border-bottom:1px solid #20314a}td:last-child{text-align:right;font-weight:700}
+.status{font-size:11px;color:var(--muted);line-height:1.5}.warning{color:var(--yellow)}footer{text-align:center;color:#71839c;font-size:10px;padding:10px}
+@media(min-width:700px){body{max-width:1050px;margin:auto}.chartwrap{height:430px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div><h1>₿ BTC RADAR PRO <span style="color:#68a9ff">15M</span></h1><small>ANÁLISIS TÉCNICO · KALSHI</small></div><span class="live">● <span id="liveText">CONECTANDO</span></span></header>
+
+<section class="panel">
+ <div class="row"><div><div class="muted" style="font-size:10px">BITCOIN · BTC-USD</div><div class="price" id="price">—</div><div class="change" id="updated">Esperando datos...</div></div><div style="text-align:right"><div class="muted" style="font-size:10px">VARIACIÓN ÚLTIMA VELA</div><strong id="variation">—</strong><div class="change">Datos de velas cerradas</div></div></div>
+ <div class="pills"><button class="active" data-tf="60">1 MIN</button><button data-tf="300">5 MIN</button><button data-tf="900">15 MIN</button><button id="refresh">ACTUALIZAR</button></div>
+ <div class="chartwrap"><canvas id="chart"></canvas></div>
+ <div class="legend"><span><i class="dot" style="background:#ffd36b"></i>EMA 9</span><span><i class="dot" style="background:#68a9ff"></i>EMA 21</span><span><i class="dot" style="background:#d18aff"></i>EMA 50</span><span><i class="dot" style="background:#28e0a1"></i>Soporte</span><span><i class="dot" style="background:#ff647c"></i>Resistencia</span></div>
+</section>
+
+<section class="panel">
+ <div class="row" style="margin-bottom:10px"><strong>PANEL DE PREDICCIÓN</strong><span class="muted" id="signalTime">—</span></div>
+ <div class="grid">
+  <div class="metric"><label>Señal</label><div class="signal yellow" id="signal">ESPERANDO</div></div>
+  <div class="metric"><label>Fuerza técnica</label><strong id="strength">—</strong><div class="bar"><span id="strengthBar"></span></div></div>
+  <div class="metric"><label>Tendencia</label><strong id="trend">—</strong></div>
+  <div class="metric"><label>Confirmaciones</label><strong id="votes">—</strong></div>
+ </div>
+ <p class="status warning" id="signalNote" style="margin:11px 0 0">La señal se calcula con velas cerradas. No representa una probabilidad garantizada ni una orden.</p>
+</section>
+
+<section class="panel">
+ <strong>INDICADORES Y NIVELES</strong>
+ <table><tbody>
+ <tr><td>EMA 9 / 21 / 50</td><td id="emas">—</td></tr>
+ <tr><td>RSI 14</td><td id="rsi">—</td></tr>
+ <tr><td>MACD</td><td id="macd">—</td></tr>
+ <tr><td>Soporte detectado</td><td class="green" id="support">—</td></tr>
+ <tr><td>Resistencia detectada</td><td class="red" id="resistance">—</td></tr>
+ <tr><td>Zona de demanda (aprox.)</td><td id="demand">—</td></tr>
+ <tr><td>Zona de oferta (aprox.)</td><td id="supply">—</td></tr>
+ </tbody></table>
+ <p class="status" style="margin-bottom:0">Las zonas de oferta/demanda son aproximaciones algorítmicas basadas en velas recientes; no equivalen a datos reales de libro de órdenes.</p>
+</section>
+
+<section class="panel">
+ <div class="row"><strong>ESTADO DE DATOS</strong><span id="dataStatus" class="muted">Sin conexión</span></div>
+ <p class="status" id="details">Conectando al proxy de velas. Si el servidor limita solicitudes o no entrega datos, el radar no mostrará una señal.</p>
+ <div class="row"><span class="status">Órdenes automáticas</span><strong class="green">DESACTIVADAS</strong></div>
+ <div class="row"><span class="status">Modo</span><strong>SOLO SEÑALES MANUALES</strong></div>
+</section>
+<footer>BTC RADAR PRO · Herramienta informativa, no asesoría financiera. Verifica siempre el contrato y el precio en Kalshi.</footer>
+
+<script>
+const API='https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles';
+let tf=60, candles=[], timer=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isFinite(n)?'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+function parseRows(json){
+ let rows=Array.isArray(json)?json:(json.candles||json.data||json.results||[]);
+ return rows.map(r=>{
+  if(Array.isArray(r)) return {time:+r[0],low:+r[1],high:+r[2],open:+r[3],close:+r[4],volume:+r[5]};
+  return {time:+(r.time??r.timestamp),low:+r.low,high:+r.high,open:+r.open,close:+r.close,volume:+(r.volume||0)};
+ }).filter(c=>[c.time,c.low,c.high,c.open,c.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time);
+}
+async function load(){
+ $('liveText').textContent='ACTUALIZANDO';
+ $('dataStatus').textContent='Consultando...';
+ try{
+  const u=`${API}?product_id=BTC-USD&granularity=${tf}&limit=180`;
+  const res=await fetch(u,{cache:'no-store'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const json=await res.json(); const all=parseRows(json);
+  if(all.length<55) throw new Error('Datos insuficientes: '+all.length+' velas');
+  // Coinbase entrega la vela más reciente aún abierta; se excluye por seguridad.
+  candles=all.slice(0,-1);
+  if(candles.length<50) throw new Error('No hay suficientes velas cerradas');
+  render();
+  $('liveText').textContent='EN VIVO';$('dataStatus').textContent='Conectado · '+candles.length+' velas cerradas';
+  $('details').textContent='Última vela cerrada: '+new Date(candles.at(-1).time*1000).toLocaleString()+' · Actualización automática cada 15 segundos.';
+ }catch(e){
+  $('liveText').textContent='SIN DATOS';$('dataStatus').textContent='Error de conexión';
+  $('details').textContent=e.message+'. Revisa que el proxy esté activo y permita solicitudes desde Safari.';
+  $('signal').textContent='NO OPERAR';$('signal').className='signal yellow';
+  $('signalNote').textContent='No se genera señal porque los datos no están completos o actualizados.';
+ }
+}
+function ema(vals,p){let k=2/(p+1),out=[],v=vals[0];vals.forEach((x,i)=>{v=i?x*k+v*(1-k):x;out.push(v)});return out}
+function rsi(vals,p=14){if(vals.length<=p)return NaN;let g=0,l=0;for(let i=vals.length-p;i<vals.length;i++){let d=vals[i]-vals[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+(g/p)/(l/p))}
+function macd(vals){let a=ema(vals,12),b=ema(vals,26),m=vals.map((_,i)=>a[i]-b[i]),s=ema(m,9);return [m.at(-1),s.at(-1)]}
+function render(){
+ const cs=candles, closes=cs.map(c=>c.close), last=cs.at(-1),prev=cs.at(-2);
+ const e9=ema(closes,9),e21=ema(closes,21),e50=ema(closes,50),rv=rsi(closes),[mv,ms]=macd(closes);
+ const recent=cs.slice(-40),support=Math.min(...recent.map(c=>c.low)),resistance=Math.max(...recent.map(c=>c.high));
+ $('price').textContent=fmt(last.close);$('updated').textContent='Vela cerrada · '+new Date(last.time*1000).toLocaleTimeString();
+ $('variation').textContent=((last.close/prev.close-1)*100).toFixed(3)+'%';
+ $('variation').className=last.close>=prev.close?'green':'red';
+ $('emas').textContent=[e9.at(-1),e21.at(-1),e50.at(-1)].map(x=>fmt(x)).join(' / ');
+ $('rsi').textContent=rv.toFixed(1);$('macd').textContent=mv.toFixed(2)+' / señal '+ms.toFixed(2);
+ $('support').textContent=fmt(support);$('resistance').textContent=fmt(resistance);
+ const demand=cs.slice(-12).filter(c=>c.close>c.open).sort((a,b)=>b.volume-a.volume)[0];
+ const supply=cs.slice(-12).filter(c=>c.close<c.open).sort((a,b)=>b.volume-a.volume)[0];
+ $('demand').textContent=demand?fmt(Math.min(demand.open,demand.close))+' – '+fmt(demand.high):'Sin zona clara';
+ $('supply').textContent=supply?fmt(supply.low)+' – '+fmt(Math.max(supply.open,supply.close)):'Sin zona clara';
+ let votes=0, reasons=[];
+ if(e9.at(-1)>e21.at(-1)){votes++;reasons.push('EMA 9 sobre EMA 21')}else reasons.push('EMA 9 bajo EMA 21');
+ if(e21.at(-1)>e50.at(-1)){votes++;reasons.push('EMA 21 sobre EMA 50')}else reasons.push('EMA 21 bajo EMA 50');
+ if(mv>ms){votes++;reasons.push('MACD positivo')}else reasons.push('MACD negativo');
+ if(rv>=52&&rv<=70){votes++;reasons.push('RSI con impulso alcista')}else if(rv<=48&&rv>=30){reasons.push('RSI con impulso bajista')}else reasons.push('RSI neutral/extremo');
+ const bearish=(e9.at(-1)<e21.at(-1)?1:0)+(e21.at(-1)<e50.at(-1)?1:0)+(mv<ms?1:0)+(rv<48&&rv>30?1:0);
+ let direction='NO OPERAR',cls='yellow',strength=Math.max(votes,bearish)*25;
+ if(votes>=3&&last.close>e9.at(-1)&&rv<70){direction='SUBE ↑';cls='green'}
+ else if(bearish>=3&&last.close<e9.at(-1)&&rv>30){direction='BAJA ↓';cls='red'}
+ $('signal').textContent=direction;$('signal').className='signal '+cls;
+ $('strength').textContent=strength+'/100';$('strengthBar').style.width=strength+'%';
+ $('trend').textContent=e9.at(-1)>e21.at(-1)&&e21.at(-1)>e50.at(-1)?'ALCISTA':e9.at(-1)<e21.at(-1)&&e21.at(-1)<e50.at(-1)?'BAJISTA':'LATERAL';
+ $('votes').textContent=direction==='SUBE ↑'?votes+'/4':direction==='BAJA ↓'?bearish+'/4':Math.max(votes,bearish)+'/4 · insuficiente';
+ $('signalTime').textContent=new Date().toLocaleTimeString();
+ $('signalNote').textContent=direction==='NO OPERAR'?'Confirmaciones insuficientes o indicadores mixtos. Se prioriza no operar.':'Coincidencia técnica de indicadores: '+reasons.join(' · ')+'. Fuerza técnica no equivale a probabilidad de ganar.';
+ draw(cs,e9,e21,e50,support,resistance);
+}
+function draw(cs,a,b,c,sup,res){
+ const can=$('chart'),dpr=window.devicePixelRatio||1,w=can.clientWidth,h=can.clientHeight;
+ can.width=w*dpr;can.height=h*dpr;const x=can.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+ const data=cs.slice(-65),lo=Math.min(...data.map(v=>v.low),sup),hi=Math.max(...data.map(v=>v.high),res),pad=(hi-lo)*.12||1,min=lo-pad,max=hi+pad;
+ const Y=v=>h-20-(v-min)/(max-min)*(h-38),step=w/data.length,cw=Math.max(3,step*.55);
+ x.font='10px Arial';x.strokeStyle='#263751';x.fillStyle='#8fa2bd';x.lineWidth=1;
+ for(let i=0;i<5;i++){let yy=18+i*(h-40)/4;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();x.fillText(fmt(max-i*(max-min)/4),4,yy-3)}
+ function level(v,color,label){x.strokeStyle=color;x.setLineDash([5,4]);x.beginPath();x.moveTo(0,Y(v));x.lineTo(w,Y(v));x.stroke();x.setLineDash([]);x.fillStyle=color;x.fillText(label,w-72,Y(v)-4)}
+ level(sup,'#28e0a1','SOPORTE');level(res,'#ff647c','RESIST.');
+ data.forEach((v,i)=>{let xx=i*step+step/2,up=v.close>=v.open;x.strokeStyle=up?'#28e0a1':'#ff647c';x.fillStyle=x.strokeStyle;x.beginPath();x.moveTo(xx,Y(v.high));x.lineTo(xx,Y(v.low));x.stroke();let top=Y(Math.max(v.open,v.close)),bot=Y(Math.min(v.open,v.close));x.fillRect(xx-cw/2,top,cw,Math.max(1,bot-top))});
+ function line(vals,color){x.beginPath();x.strokeStyle=color;x.lineWidth=1.5;let start=cs.length-data.length;vals.slice(start).forEach((v,i)=>{let xx=i*step+step/2;if(i===0)x.moveTo(xx,Y(v));else x.lineTo(xx,Y(v))});x.stroke()}
+ line(a,'#ffd36b');line(b,'#68a9ff');line(c,'#d18aff');
+}
+document.querySelectorAll('[data-tf]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tf]').forEach(z=>z.classList.remove('active'));b.classList.add('active');tf=+b.dataset.tf;load()}));
+$('refresh').addEventListener('click',load);window.addEventListener('resize',()=>candles.length&&render());
+load();timer=setInterval(load,15000);
+</script>
+</body>
+</html>
