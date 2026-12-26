@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#070c16">
+<title>BTC QUANT AI ELITE 15M</title>
+<style>
+:root{--bg:#070c16;--panel:#101a2a;--panel2:#0b1422;--line:#263951;--txt:#edf3ff;--muted:#91a4bd;--green:#32dfa4;--red:#ff667d;--gold:#ffd477;--blue:#76b5ff;--purple:#c69aff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3152 0,#070c16 54%);color:var(--txt);font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:13px}
+main{max-width:1100px;margin:auto}header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 13px}h1{font-size:18px;letter-spacing:.5px;margin:0}.sub{font-size:10px;color:var(--muted);letter-spacing:1px;margin-top:4px}.live{font-size:10px;border:1px solid #326d60;color:var(--green);padding:6px 9px;border-radius:30px;white-space:nowrap}
+.panel{background:linear-gradient(145deg,#111e30,#0c1523);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:11px;box-shadow:0 8px 24px #0004}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}.tiny{font-size:10px;color:var(--muted);line-height:1.5}.price{font-size:27px;font-weight:850;letter-spacing:-.8px;margin:3px 0}.change{font-size:12px}.controls{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.controls button,.btn{background:#172940;color:var(--txt);border:1px solid #304966;border-radius:9px;padding:9px 11px;font-size:11px;font-weight:750}.controls button.active{background:#244b75;border-color:var(--blue)}button:active{transform:scale(.98)}.chart{height:260px;width:100%}canvas{width:100%;height:100%;display:block}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{background:var(--panel2);border:1px solid #22354e;border-radius:11px;padding:10px;min-width:0}.metric label{display:block;font-size:9px;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px}.metric strong{font-size:16px;overflow-wrap:anywhere}.signal{font-size:23px!important;font-weight:900}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.blue{color:var(--blue)}
+.bar{height:7px;background:#27374c;border-radius:10px;overflow:hidden;margin-top:8px}.bar span{height:100%;width:0;display:block;background:linear-gradient(90deg,#ff667d,#ffd477,#32dfa4)}
+table{width:100%;border-collapse:collapse;font-size:12px}td{padding:8px 2px;border-bottom:1px solid #203149}td:last-child{text-align:right;font-weight:700}
+input{background:#081321;color:var(--txt);border:1px solid #334a66;border-radius:8px;padding:10px;width:100%;font-size:14px}.inputrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}.tag{font-size:10px;border-radius:20px;padding:5px 8px;background:#1a2a40;color:var(--muted)}.note{padding:10px;border-radius:10px;background:#151f2d;border:1px solid #34445a;color:#c6d2e3;font-size:11px;line-height:1.5}.warn{color:var(--gold)}.good{color:var(--green)}.bad{color:var(--red)}footer{text-align:center;color:#73869e;font-size:10px;padding:12px}
+@media(min-width:720px){body{padding:20px}.chart{height:390px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.twocol{display:grid;grid-template-columns:1.2fr .8fr;gap:11px}.twocol .panel{height:fit-content}}
+</style>
+</head>
+<body><main>
+<header><div><h1>₿ BTC QUANT AI <span class="blue">ELITE 15M</span></h1><div class="sub">FILTROS ESTRICTOS · SOLO SEÑALES MANUALES</div></div><span class="live" id="live">● INICIANDO</span></header>
+
+<section class="panel">
+ <div class="row">
+  <div><div class="tiny">BITCOIN · BTC-USD · ÚLTIMA VELA CERRADA</div><div class="price" id="price">—</div><div class="change muted" id="priceMeta">Esperando datos del proxy...</div></div>
+  <div style="text-align:right"><div class="tiny">CAMBIO ÚLTIMA VELA</div><strong id="change">—</strong><div class="tiny" id="lastTime">—</div></div>
+ </div>
+ <div class="controls"><button class="active" data-view="60">1 MIN</button><button data-view="300">5 MIN</button><button data-view="900">15 MIN</button><button id="refresh">↻ ACTUALIZAR</button></div>
+ <div class="chart"><canvas id="chart"></canvas></div>
+ <div class="tiny">EMA 9 / 21 / 50 · Soporte y resistencia calculados con las últimas 50 velas.</div>
+</section>
+
+<div class="twocol">
+<section class="panel">
+ <div class="row" style="margin-bottom:10px"><b>DECISIÓN DEL MODELO</b><span class="tag" id="decisionTag">ESPERANDO DATOS</span></div>
+ <div class="grid">
+  <div class="metric"><label>Señal</label><strong class="signal gold" id="signal">NO OPERAR</strong></div>
+  <div class="metric"><label>Fuerza de filtros</label><strong id="score">—</strong><div class="bar"><span id="scoreBar"></span></div></div>
+  <div class="metric"><label>Confirmaciones</label><strong id="confirm">—</strong></div>
+  <div class="metric"><label>Estado de riesgo</label><strong class="gold" id="risk">PENDIENTE</strong></div>
+ </div>
+ <p class="tiny" id="why" style="margin-bottom:0">El sistema espera confirmación de 1M, 5M y 15M. Ante datos incompletos o señales contradictorias, se bloquea la operación.</p>
+</section>
+<section class="panel">
+ <b>ESTIMACIÓN DEL CIERRE</b>
+ <div class="tiny" style="margin:7px 0">Estimación orientativa para el contrato actual de 15 minutos; no es un precio exacto garantizado.</div>
+ <div class="metric" style="margin-top:9px"><label>Precio estimado de cierre</label><strong id="forecast" class="blue">—</strong></div>
+ <div class="metric" style="margin-top:8px"><label>Rango estimado</label><strong id="forecastRange">—</strong></div>
+ <div class="metric" style="margin-top:8px"><label>Strike de Kalshi (opcional)</label><input id="strike" inputmode="decimal" placeholder="Escribe el strike del contrato"><div class="tiny" id="strikeResult" style="margin-top:6px">Introduce el strike para comparar la estimación.</div></div>
+</section>
+</div>
+
+<section class="panel">
+ <b>CONFIRMACIÓN MULTITEMPORAL</b>
+ <table><tbody>
+ <tr><td>1 minuto</td><td id="tf1">—</td></tr><tr><td>5 minutos</td><td id="tf5">—</td></tr><tr><td>15 minutos</td><td id="tf15">—</td></tr>
+ <tr><td>EMA 9 / 21 / 50 (vista elegida)</td><td id="emaVals">—</td></tr>
+ <tr><td>RSI 14</td><td id="rsi">—</td></tr><tr><td>MACD / señal</td><td id="macd">—</td></tr>
+ <tr><td>ATR 14</td><td id="atr">—</td></tr><tr><td>Volumen relativo</td><td id="vol">—</td></tr>
+ <tr><td>Soporte aproximado</td><td class="green" id="support">—</td></tr><tr><td>Resistencia aproximada</td><td class="red" id="resistance">—</td></tr>
+ </tbody></table>
+</section>
+
+<section class="panel">
+ <div class="row"><b>FILTROS DE PROTECCIÓN</b><span class="tag">MODO ESTRICTO</span></div>
+ <table><tbody>
+ <tr><td>Datos frescos y suficientes</td><td id="fData">PENDIENTE</td></tr>
+ <tr><td>Alineación 1M / 5M / 15M</td><td id="fAlign">PENDIENTE</td></tr>
+ <tr><td>EMA y estructura</td><td id="fEma">PENDIENTE</td></tr>
+ <tr><td>RSI sin extremo</td><td id="fRsi">PENDIENTE</td></tr>
+ <tr><td>MACD confirma impulso</td><td id="fMacd">PENDIENTE</td></tr>
+ <tr><td>Volumen suficiente</td><td id="fVol">PENDIENTE</td></tr>
+ <tr><td>Distancia a soporte/resistencia</td><td id="fLevel">PENDIENTE</td></tr>
+ <tr><td>Volatilidad ATR aceptable</td><td id="fAtr">PENDIENTE</td></tr>
+ </tbody></table>
+ <div class="note warn" id="statusText" style="margin-top:10px">Conectando al proxy. No se mostrarán señales si falta una temporalidad.</div>
+</section>
+<footer>BTC QUANT AI ELITE 15M · No ejecuta órdenes. Fuerza técnica no equivale a probabilidad de ganar. Verifica siempre el precio y las reglas del contrato en Kalshi.</footer>
+</main>
+<script>
+const API='https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles';
+let selected=60,sets={},busy=false;
+const $=id=>document.getElementById(id);
+const money=n=>Number.isFinite(n)?'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const pct=n=>Number.isFinite(n)?n.toFixed(2)+'%':'—';
+function rowsFrom(j){
+ const a=Array.isArray(j)?j:(j.candles||j.data||j.results||[]);
+ return a.map(r=>Array.isArray(r)?{time:+r[0],low:+r[1],high:+r[2],open:+r[3],close:+r[4],volume:+r[5]}:{time:+(r.time??r.timestamp),low:+r.low,high:+r.high,open:+r.open,close:+r.close,volume:+(r.volume||0)})
+ .filter(c=>[c.time,c.low,c.high,c.open,c.close,c.volume].every(Number.isFinite)).sort((a,b)=>a.time-b.time);
+}
+async function fetchTF(g){
+ const res=await fetch(`${API}?product_id=BTC-USD&granularity=${g}&limit=180`,{cache:'no-store'});
+ if(!res.ok)throw Error('Proxy respondió HTTP '+res.status+' para '+g+'s');
+ const j=await res.json(),all=rowsFrom(j);
+ if(all.length<55)throw Error('No hay suficientes velas para '+g+'s ('+all.length+')');
+ // Se excluye la vela más reciente porque puede seguir abierta.
+ const closed=all.slice(0,-1);
+ if(closed.length<50)throw Error('Velas cerradas insuficientes para '+g+'s');
+ const age=Date.now()/1000-closed.at(-1).time;
+ if(age>g*2.5)throw Error('Velas atrasadas en '+g+'s ('+Math.round(age)+' s)');
+ return {candles:closed,age};
+}
+function EMA(v,p){let k=2/(p+1),o=[],x=v[0];v.forEach((n,i)=>{x=i?n*k+x*(1-k):n;o.push(x)});return o}
+function RSI(v,p=14){let gain=0,loss=0;for(let i=v.length-p;i<v.length;i++){let d=v[i]-v[i-1];if(d>0)gain+=d;else loss-=d}return loss===0?100:100-100/(1+gain/loss)}
+function calc(cs){
+ const c=cs.map(x=>x.close),e9=EMA(c,9),e21=EMA(c,21),e50=EMA(c,50),r=RSI(c),m1=EMA(c,12),m2=EMA(c,26),m=c.map((_,i)=>m1[i]-m2[i]),sig=EMA(m,9);
+ const trs=cs.slice(1).map((x,i)=>Math.max(x.high-x.low,Math.abs(x.high-cs[i].close),Math.abs(x.low-cs[i].close)));
+ const atr=trs.slice(-14).reduce((a,b)=>a+b,0)/Math.min(14,trs.length);
+ const volumes=cs.slice(-21).map(x=>x.volume),avg=volumes.slice(0,-1).reduce((a,b)=>a+b,0)/Math.max(1,volumes.length-1),rel=avg?volumes.at(-1)/avg:0;
+ const recent=cs.slice(-50),sup=Math.min(...recent.map(x=>x.low)),res=Math.max(...recent.map(x=>x.high)),last=cs.at(-1);
+ let dir='MIXTA';if(e9.at(-1)>e21.at(-1)&&e21.at(-1)>e50.at(-1)&&last.close>e9.at(-1))dir='ALCISTA';if(e9.at(-1)<e21.at(-1)&&e21.at(-1)<e50.at(-1)&&last.close<e9.at(-1))dir='BAJISTA';
+ return {cs,last,e9:e9.at(-1),e21:e21.at(-1),e50:e50.at(-1),r,macd:m.at(-1),sig:sig.at(-1),atr,rel,sup,res,dir};
+}
+function setFilter(id,ok,custom){$(id).textContent=custom||(ok?'APROBADO':'BLOQUEADO');$(id).className=ok?'good':'bad'}
+function render(){
+ const a=calc(sets[60].candles),b=calc(sets[300].candles),c=calc(sets[900].candles),v=calc(sets[selected].candles),last=v.last,prev=v.cs.at(-2);
+ $('price').textContent=money(last.close);$('priceMeta').textContent='Coinbase · datos cerrados · '+v.cs.length+' velas';
+ $('lastTime').textContent=new Date(last.time*1000).toLocaleTimeString();
+ $('change').textContent=pct((last.close/prev.close-1)*100);$('change').className=(last.close>=prev.close?'good':'bad');
+ $('tf1').textContent=a.dir;$('tf1').className=a.dir==='ALCISTA'?'good':a.dir==='BAJISTA'?'bad':'gold';
+ $('tf5').textContent=b.dir;$('tf5').className=b.dir==='ALCISTA'?'good':b.dir==='BAJISTA'?'bad':'gold';
+ $('tf15').textContent=c.dir;$('tf15').className=c.dir==='ALCISTA'?'good':c.dir==='BAJISTA'?'bad':'gold';
+ $('emaVals').textContent=[v.e9,v.e21,v.e50].map(money).join(' / ');$('rsi').textContent=v.r.toFixed(1);
+ $('macd').textContent=v.macd.toFixed(3)+' / '+v.sig.toFixed(3);$('atr').textContent=money(v.atr)+' ('+pct(v.atr/v.last.close*100)+')';
+ $('vol').textContent=v.rel.toFixed(2)+'×';$('support').textContent=money(v.sup);$('resistance').textContent=money(v.res);
+ const dirs=[a.dir,b.dir,c.dir],bull=dirs.every(x=>x==='ALCISTA'),bear=dirs.every(x=>x==='BAJISTA'),aligned=bull||bear;
+ const bullish=bull, rsiOK=v.r>=38&&v.r<=68,macdOK=bullish?v.macd>v.sig:v.macd<v.sig;
+ const volOK=v.rel>=0.75, atrPct=v.atr/v.last.close*100,atrOK=atrPct>=0.015&&atrPct<=0.65;
+ const levelDist=Math.min(Math.abs(last.close-v.sup),Math.abs(v.res-last.close)),levelOK=levelDist>v.atr*.35;
+ const emaOK=bullish?(v.e9>v.e21&&v.e21>v.e50):(v.e9<v.e21&&v.e21<v.e50);
+ const dataOK=true;
+ setFilter('fData',dataOK);setFilter('fAlign',aligned);setFilter('fEma',emaOK);setFilter('fRsi',rsiOK);setFilter('fMacd',macdOK);setFilter('fVol',volOK);setFilter('fLevel',levelOK);setFilter('fAtr',atrOK);
+ const checks=[aligned,emaOK,rsiOK,macdOK,volOK,levelOK,atrOK],passed=checks.filter(Boolean).length,score=Math.round(passed/checks.length*100);
+ const allowed=aligned&&emaOK&&rsiOK&&macdOK&&volOK&&levelOK&&atrOK;
+ const direction=allowed?(bullish?'SUBE ↑':'BAJA ↓'):'NO OPERAR';
+ $('signal').textContent=direction;$('signal').className='signal '+(direction.startsWith('SUBE')?'green':direction.startsWith('BAJA')?'red':'gold');
+ $('score').textContent=score+'/100';$('scoreBar').style.width=score+'%';$('confirm').textContent=passed+'/7';
+ $('risk').textContent=allowed?'FILTROS OK':'BLOQUEADO';$('risk').className=allowed?'good':'gold';
+ $('decisionTag').textContent=allowed?'SEÑAL TÉCNICA':'ESPERAR';$('decisionTag').style.color=allowed?'var(--green)':'var(--gold)';
+ $('why').textContent=allowed?'Las tres temporalidades coinciden y los siete filtros están aprobados. La señal es técnica, no una garantía de resultado.':'No se cumplen todos los filtros estrictos. Se mantiene NO OPERAR para evitar una entrada de baja calidad.';
+ // Estimación de cierre: extrapolación limitada del movimiento reciente, acotada por ATR.
+ const recent=v.cs.slice(-5),momentum=(recent.at(-1).close-recent[0].open)/Math.max(1,recent[0].open);
+ const directional=bullish?1:bear?-1:0,move=Math.max(-.7,Math.min(.7,momentum*0.45))*v.atr*1.8;
+ const forecast=last.close+(directional?directional*Math.abs(move):0),half=Math.max(v.atr*1.25,Math.abs(move)*.8);
+ $('forecast').textContent=money(forecast);$('forecastRange').textContent=money(forecast-half)+' – '+money(forecast+half);
+ updateStrike(forecast);
+ $('statusText').textContent=allowed?'Los datos están frescos y todos los filtros pasaron. Revisa el contrato, el Strike y el tiempo restante antes de decidir.':'Filtro de seguridad activo: '+checks.map((ok,i)=>ok?null:['alineación','EMA','RSI','MACD','volumen','niveles','ATR'][i]).filter(Boolean).join(', ')+' no cumple. No operar.';
+ $('statusText').className='note '+(allowed?'good':'warn');
+ draw(v);
+}
+function updateStrike(f){let s=parseFloat($('strike').value);$('strikeResult').textContent=Number.isFinite(s)?'Estimación '+(f>s?'por encima':f<s?'por debajo':'igual al')+' Strike. Diferencia: '+money(Math.abs(f-s)): 'Introduce el strike para comparar la estimación.'}
+function draw(v){
+ const el=$('chart'),dpr=devicePixelRatio||1,w=el.clientWidth,h=el.clientHeight;el.width=w*dpr;el.height=h*dpr;const x=el.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+ const cs=v.cs.slice(-65),lo=Math.min(...cs.map(z=>z.low)),hi=Math.max(...cs.map(z=>z.high)),pad=(hi-lo)*.12||1,min=lo-pad,max=hi+pad,Y=n=>h-18-(n-min)/(max-min)*(h-36),step=w/cs.length,cw=Math.max(3,step*.55);
+ x.font='10px Arial';for(let i=0;i<5;i++){let y=15+i*(h-30)/4;x.strokeStyle='#263951';x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.fillStyle='#91a4bd';x.fillText(money(max-i*(max-min)/4),3,y-3)}
+ cs.forEach((z,i)=>{let xx=i*step+step/2,up=z.close>=z.open;x.strokeStyle=up?'#32dfa4':'#ff667d';x.fillStyle=x.strokeStyle;x.beginPath();x.moveTo(xx,Y(z.high));x.lineTo(xx,Y(z.low));x.stroke();let top=Y(Math.max(z.open,z.close)),bottom=Y(Math.min(z.open,z.close));x.fillRect(xx-cw/2,top,cw,Math.max(1,bottom-top))});
+ function line(period,color){let arr=EMA(v.cs.map(z=>z.close),period).slice(-cs.length);x.beginPath();x.strokeStyle=color;x.lineWidth=1.5;arr.forEach((n,i)=>i?x.lineTo(i*step+step/2,Y(n)):x.moveTo(step/2,Y(n)));x.stroke()}
+ line(9,'#ffd477');line(21,'#76b5ff');line(50,'#c69aff');
+}
+async function load(){
+ if(busy)return;busy=true;$('live').textContent='● ANALIZANDO';$('live').style.color='var(--gold)';
+ try{
+  const results=await Promise.all([60,300,900].map(async g=>[g,await fetchTF(g)]));sets=Object.fromEntries(results);
+  render();$('live').textContent='● DATOS EN VIVO';$('live').style.color='var(--green)';
+ }catch(e){$('live').textContent='● DATOS NO VÁLIDOS';$('live').style.color='var(--red)';$('signal').textContent='NO OPERAR';$('signal').className='signal gold';$('decisionTag').textContent='BLOQUEO DE SEGURIDAD';$('statusText').textContent=e.message+' · Se bloquean las señales hasta recuperar datos válidos.';$('statusText').className='note warn';$('risk').textContent='BLOQUEADO';}
+ finally{busy=false}
+}
+document.querySelectorAll('[data-view]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.remove('active'));btn.classList.add('active');selected=+btn.dataset.view;if(sets[selected])render()}));
+$('refresh').addEventListener('click',load);$('strike').addEventListener('input',()=>{let f=parseFloat($('forecast').textContent.replace(/[$,]/g,''));updateStrike(f)});
+window.addEventListener('resize',()=>sets[selected]&&render());
+load();setInterval(load,30000);
+</script>
+</body></html>
