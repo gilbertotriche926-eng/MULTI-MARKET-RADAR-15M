@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BTC QUANT RADAR 15M — NUEVO</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#07101d;--panel:#101c2d;--line:#24354d;--text:#eaf1fb;--muted:#91a2ba;--green:#22c98a;--red:#ff6374;--blue:#55a7ff;--gold:#f4c45e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 14px}h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.3px}.sub{color:var(--muted);font-size:11px;margin-top:4px}
+.pill{border:1px solid var(--line);border-radius:20px;padding:7px 10px;color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}.wide{grid-column:1/-1}.label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.value{font-size:20px;font-weight:750;margin-top:6px;overflow-wrap:anywhere}.small{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+#chart{height:390px;width:100%;margin-top:10px}.signal{font-size:23px;font-weight:850;margin-top:5px}.up{color:var(--green)}.down{color:var(--red)}.wait{color:var(--gold)}
+button{background:#1c3553;border:1px solid #355477;color:white;border-radius:9px;padding:9px 12px;font-weight:650}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.legend{display:flex;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:11px;margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+footer{color:var(--muted);font-size:11px;line-height:1.5;padding:14px 2px}
+@media(min-width:700px){body{max-width:1100px;margin:auto}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}#chart{height:500px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>BTC QUANT RADAR 15M</h1><div class="sub">Solo BTC · Coinbase · señales manuales</div></div>
+ <div class="row"><span class="pill" id="status">CONECTANDO…</span><button id="refresh">Actualizar</button></div>
+</header>
+<div class="grid">
+ <section class="card"><div class="label">BTC actual</div><div class="value" id="price">—</div><div class="small" id="priceTime">Esperando datos</div></section>
+ <section class="card"><div class="label">Proyección de cierre 15M</div><div class="value" id="projection">—</div><div class="small" id="projectionRange">Estimación, no garantía</div></section>
+ <section class="card"><div class="label">Dirección estimada</div><div class="signal wait" id="signal">ESPERANDO</div><div class="small" id="confidence">Fuerza técnica: —</div></section>
+ <section class="card"><div class="label">RSI 15M</div><div class="value" id="rsi">—</div><div class="small" id="trend">Tendencia: —</div></section>
+ <section class="card wide">
+  <div class="row"><div><div class="label">Gráfico BTC · velas 15 minutos</div><div class="small">EMA 9 / 21 / 50 · niveles técnicos</div></div><span class="pill">BTC-USD</span></div>
+  <div id="chart"></div>
+  <div class="legend"><span><i class="dot" style="background:#55a7ff"></i>EMA 9</span><span><i class="dot" style="background:#f4c45e"></i>EMA 21</span><span><i class="dot" style="background:#c28bff"></i>EMA 50</span></div>
+ </section>
+ <section class="card"><div class="label">Soporte estimado</div><div class="value" id="support">—</div><div class="small">Mínimos recientes</div></section>
+ <section class="card"><div class="label">Resistencia estimada</div><div class="value" id="resistance">—</div><div class="small">Máximos recientes</div></section>
+ <section class="card"><div class="label">Order block alcista</div><div class="value" id="bullOB">—</div><div class="small">Zona aproximada detectada</div></section>
+ <section class="card"><div class="label">Order block bajista</div><div class="value" id="bearOB">—</div><div class="small">Zona aproximada detectada</div></section>
+ <section class="card wide"><div class="label">Lectura técnica</div><div class="small" id="analysis">Cargando indicadores…</div></section>
+</div>
+<footer>
+Este radar es una herramienta técnica experimental. La proyección y la fuerza técnica no son probabilidades ni garantizan el cierre. Si faltan velas, los datos están atrasados o los indicadores no coinciden, la señal será NO OPERAR. No envía órdenes ni opera automáticamente.
+</footer>
+<script>
+const API='https://kalshi-radar-proxy-15m.iyor-cordoba.workers.dev/candles';
+const chartEl=document.getElementById('chart');
+const chart=LightweightCharts.createChart(chartEl,{
+ layout:{background:{color:'#101c2d'},textColor:'#b9c7da'},
+ grid:{vertLines:{color:'#1b2b40'},horzLines:{color:'#1b2b40'}},
+ rightPriceScale:{borderColor:'#30435d'},
+ timeScale:{borderColor:'#30435d',timeVisible:true,secondsVisible:false},
+ crosshair:{mode:LightweightCharts.CrosshairMode.Normal}
+});
+const candles=chart.addCandlestickSeries({upColor:'#22c98a',downColor:'#ff6374',borderUpColor:'#22c98a',borderDownColor:'#ff6374',wickUpColor:'#22c98a',wickDownColor:'#ff6374'});
+const ema9s=chart.addLineSeries({color:'#55a7ff',lineWidth:2,lastValueVisible:true});
+const ema21s=chart.addLineSeries({color:'#f4c45e',lineWidth:2,lastValueVisible:true});
+const ema50s=chart.addLineSeries({color:'#c28bff',lineWidth:2,lastValueVisible:true});
+let busy=false;
+const $=id=>document.getElementById(id);
+const money=n=>Number.isFinite(n)?'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+function setStatus(t,ok){$('status').textContent=t;$('status').style.color=ok?'#22c98a':'#ff6374'}
+async function getCandles(granularity,limit){
+ const u=`${API}?product_id=BTC-USD&granularity=${granularity}&limit=${limit}`;
+ const r=await fetch(u,{cache:'no-store'});
+ if(!r.ok)throw new Error('HTTP '+r.status+' en Coinbase/Worker');
+ const d=await r.json();
+ if(!Array.isArray(d))throw new Error(d.error||'El Worker no devolvió una lista de velas');
+ return d.map(x=>({time:Number(x[0]),low:+x[1],high:+x[2],open:+x[3],close:+x[4],volume:+x[5]}))
+  .filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.close)).sort((a,b)=>a.time-b.time)
+  .filter((x,i,a)=>i===0||x.time!==a[i-1].time);
+}
+function ema(values,period){
+ const out=[];if(values.length<period)return out;
+ const k=2/(period+1);let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=0;i<period-1;i++)out.push(null);out.push(v);
+ for(let i=period;i<values.length;i++){v=values[i]*k+v*(1-k);out.push(v)}
+ return out;
+}
+function rsi(values,p=14){
+ if(values.length<=p)return null;let gains=0,loss=0;
+ for(let i=1;i<=p;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else loss-=d}
+ let ag=gains/p,al=loss/p;
+ for(let i=p+1;i<values.length;i++){let d=values[i]-values[i-1];ag=(ag*(p-1)+Math.max(d,0))/p;al=(al*(p-1)+Math.max(-d,0))/p}
+ return al===0?100:100-100/(1+ag/al);
+}
+function fmtLine(arr,vals){return arr.map((v,i)=>v==null?null:{time:vals[i].time,value:v}).filter(Boolean)}
+function detectBlocks(a){
+ let bull=null,bear=null;
+ for(let i=Math.max(1,a.length-35);i<a.length-1;i++){
+  const p=a[i-1],c=a[i],n=a[i+1];
+  if(c.close<c.open&&n.close>n.open&&n.close>c.high&&(!bull||n.time>bull.time))bull={low:c.low,high:c.open,time:c.time};
+  if(c.close>c.open&&n.close<n.open&&n.close<c.low&&(!bear||n.time>bear.time))bear={low:c.open,high:c.high,time:c.time};
+ }
+ return {bull,bear};
+}
+async function update(){
+ if(busy)return;busy=true;setStatus('ACTUALIZANDO…',true);
+ try{
+  const [raw15,raw1]=await Promise.all([getCandles(900,100),getCandles(60,100)]);
+  const now=Math.floor(Date.now()/1000);
+  // Ignorar la vela 15m que todavía está formándose.
+  const a=raw15.filter(x=>x.time+900<=now);
+  if(a.length<55)throw new Error(`Solo hay ${a.length} velas 15M cerradas; se necesitan al menos 55 para EMA 50.`);
+  const closes=a.map(x=>x.close),e9=ema(closes,9),e21=ema(closes,21),e50=ema(closes,50);
+  candles.setData(a.map(({time,open,high,low,close})=>({time,open,high,low,close})));
+  ema9s.setData(fmtLine(e9,a));ema21s.setData(fmtLine(e21,a));ema50s.setData(fmtLine(e50,a));
+  chart.timeScale().fitContent();
+  const last=a[a.length-1],price=raw1.length?raw1[raw1.length-1].close:last.close;
+  const r=rsi(closes),v9=e9[e9.length-1],v21=e21[e21.length-1],v50=e50[e50.length-1];
+  const recent=a.slice(-30),support=Math.min(...recent.map(x=>x.low)),resistance=Math.max(...recent.map(x=>x.high));
+  const {bull,bear}=detectBlocks(a);
+  const bullish=price>v9&&v9>v21&&v21>v50&&r!==null&&r>=50&&r<72;
+  const bearish=price<v9&&v9<v21&&v21<v50&&r!==null&&r<=50&&r>28;
+  let direction='NO OPERAR',score=0;
+  if(price>v9)score++;if(v9>v21)score++;if(v21>v50)score++;if(r>50&&r<72)score++;
+  if(price<v9)score--;if(v9<v21)score--;if(v21<v50)score--;if(r<50&&r>28)score--;
+  if(bullish)direction='SUBE';else if(bearish)direction='BAJA';
+  const strength=Math.round(Math.abs(score)/4*100);
+  // Proyección conservadora: extrapola el desplazamiento reciente de 15m,
+  // limitado a 0.35% del precio para evitar cifras extremas.
+  const momentum=(last.close-a[Math.max(0,a.length-4)].close)/Math.max(1,a[Math.max(0,a.length-4)].close);
+  const move=Math.max(-0.0035,Math.min(0.0035,momentum*0.35));
+  const projected=price*(1+move);
+  $('price').textContent=money(price);$('priceTime').textContent='Última lectura 1M · '+new Date(raw1.length?raw1[raw1.length-1].time*1000:last.time*1000).toLocaleTimeString();
+  $('projection').textContent=money(projected);$('projectionRange').textContent=`Rango orientativo ±0.15%: ${money(projected*.9985)} – ${money(projected*1.0015)}`;
+  $('signal').textContent=direction;$('signal').className='signal '+(direction==='SUBE'?'up':direction==='BAJA'?'down':'wait');
+  $('confidence').textContent=`Fuerza técnica: ${strength}/100 · No es probabilidad`;
+  $('rsi').textContent=r===null?'—':r.toFixed(1);
+  $('trend').textContent='Tendencia: '+(v9>v21&&v21>v50?'ALCISTA':v9<v21&&v21<v50?'BAJISTA':'MIXTA');
+  $('support').textContent=money(support);$('resistance').textContent=money(resistance);
+  $('bullOB').textContent=bull?`${money(bull.low)} – ${money(bull.high)}`:'No detectado';
+  $('bearOB').textContent=bear?`${money(bear.low)} – ${money(bear.high)}`:'No detectado';
+  const age=now-raw1[raw1.length-1].time;
+  const fresh=age<=180;
+  if(!fresh){$('signal').textContent='NO OPERAR';$('signal').className='signal wait';$('confidence').textContent='Datos atrasados: '+age+' segundos';}
+  $('analysis').textContent=`Última vela 15M cerrada: ${new Date(last.time*1000).toLocaleString()}. EMA 9: ${money(v9)}; EMA 21: ${money(v21)}; EMA 50: ${money(v50)}. RSI: ${r?.toFixed(1)??'sin datos'}. ${direction==='NO OPERAR'?'Los indicadores no están suficientemente alineados.':'Los indicadores coinciden en dirección, pero la lectura puede cambiar y no asegura el cierre.'} ${fresh?'Datos recientes.':'La última vela 1M está atrasada; no operar.'}`;
+  setStatus(fresh?'BTC EN LÍNEA':'DATOS ATRASADOS',fresh);
+ }catch(e){setStatus('ERROR DE DATOS',false);$('signal').textContent='NO OPERAR';$('signal').className='signal wait';$('analysis').textContent=e.message;$('confidence').textContent='Sin señal: datos insuficientes o error.'}
+ finally{busy=false}
+}
+$('refresh').addEventListener('click',update);
+new ResizeObserver(()=>chart.applyOptions({width:chartEl.clientWidth})).observe(chartEl);
+update();setInterval(update,60000);
+</script>
+</body>
+</html>
