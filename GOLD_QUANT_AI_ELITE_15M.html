@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -50,7 +51,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;p
 <section class="panel"><b>ESTADO DEL SISTEMA</b><div id="status" class="status">Iniciando…</div><p class="note">Este panel consulta datos públicos de Kalshi. El navegador puede bloquear solicitudes por CORS o límites de API. No utiliza credenciales, no envía órdenes y no sustituye la fuente oficial de liquidación Pyth. La comparación final debe hacerse con las reglas y el resultado oficial de Kalshi.</p></section>
 </main>
 <script>
-const API='https://api.elections.kalshi.com/trade-api/v2', SERIES='KXGOLD15M';
+const APIS=['https://external-api.kalshi.com/trade-api/v2','https://api.elections.kalshi.com/trade-api/v2'], SERIES='KXGOLD15M';
 const KEY='gold_quant_elite_15m_v1';
 let market=null, samples=[], lastSignalTicker=null, busy=false;
 let db=JSON.parse(localStorage.getItem(KEY)||'{"signals":[]}');
@@ -63,17 +64,30 @@ function renderStats(){
 }
 function val(obj,...keys){for(const k of keys)if(obj?.[k]!=null)return obj[k];return null}
 function price(x){if(x==null)return null;let n=Number(x);return n>1?n/100:n}
-async function getJSON(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function getJSON(path){
+ let errors=[];
+ for(const base of APIS){
+  try{
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+   const r=await fetch(base+path,{cache:'no-store',signal:controller.signal,headers:{'Accept':'application/json'}});
+   clearTimeout(timer);
+   if(!r.ok)throw Error('HTTP '+r.status+' en '+new URL(base).host);
+   return await r.json();
+  }catch(e){errors.push((e.name==='AbortError'?'Tiempo agotado':e.message)+' ['+new URL(base).host+']')}
+ }
+ throw Error('No se pudo conectar con los servidores públicos. '+errors.join(' · ')+'. Si aparece Failed to fetch, Safari/red puede estar bloqueando CORS.');
+}
 async function loadMarket(){
- const d=await getJSON(`${API}/markets?series_ticker=${SERIES}&status=open&limit=20`);
- const arr=d.markets||[]; if(!arr.length)throw Error('Kalshi no devuelve contratos abiertos para '+SERIES);
+ const d=await getJSON(`/markets?series_ticker=${SERIES}&status=open&limit=100`);
+ const arr=d.markets||[];
+ if(!arr.length)throw Error('Conexión correcta, pero Kalshi no devuelve contratos abiertos para '+SERIES+'. Puede que el mercado esté cerrado ahora.');
  arr.sort((a,b)=>new Date(a.close_time||a.expiration_time)-new Date(b.close_time||b.expiration_time));
  market=arr[0];return market;
 }
 async function inspectSettlement(){
  for(const s of db.signals.filter(x=>x.result==='OPEN')){
   try{
-   const d=await getJSON(`${API}/markets/${encodeURIComponent(s.ticker)}`);
+   const d=await getJSON(`/markets/${encodeURIComponent(s.ticker)}`);
    const m=d.market||{};
    const status=(m.status||'').toLowerCase(), result=(m.result||'').toLowerCase();
    if(status==='settled'||result==='yes'||result==='no'){
@@ -133,4 +147,6 @@ async function update(){
 $('refresh').onclick=update;
 $('reset').onclick=()=>{if(confirm('¿Borrar todas las estadísticas guardadas en este navegador?')){db={signals:[]};samples=[];lastSignalTicker=null;save()}};
 renderStats();update();setInterval(update,15000);
-</script></body></html>
+</script>
+</body>
+</html>
