@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18"><title>GOLD QUANT AI ELITE 15M</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#111c2c;--line:#263951;--muted:#9aacc2;--gold:#f3c969;--green:#36d399;--red:#ff6b78;--blue:#72b7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#263653 0,#080d18 55%);color:#edf3fb;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px 14px 35px}
+main{max-width:850px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:800}.pill{border:1px solid var(--line);border-radius:20px;padding:6px 10px;color:var(--muted);font-size:11px}
+h1{font-size:25px;margin:9px 0 4px}.sub{color:var(--muted);font-size:12px}.panel{background:linear-gradient(145deg,#142238,#0e1725);border:1px solid var(--line);border-radius:17px;padding:16px;margin-top:13px;box-shadow:0 10px 30px #0003}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{background:#0a1422;border:1px solid #21344b;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.metric strong{font-size:20px;font-variant-numeric:tabular-nums}
+.signal{text-align:center;padding:22px 12px}.signal .dir{font-size:36px;font-weight:900;letter-spacing:1px;margin:7px}.up{color:var(--green)}.down{color:var(--red)}.wait{color:var(--gold)}.muted{color:var(--muted)}.bar{height:8px;background:#25364b;border-radius:20px;overflow:hidden;margin-top:10px}.bar span{display:block;height:100%;width:0;background:var(--gold)}
+button{background:#d9ad4f;color:#111827;border:0;border-radius:10px;padding:11px 14px;font-weight:800}button.secondary{background:#22344a;color:#eaf2fc;border:1px solid var(--line)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #26364a}th{color:var(--muted);font-weight:600}
+.note{font-size:11px;line-height:1.5;color:var(--muted)}.status{font-size:12px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<div class="top"><div class="brand">QUANT SYSTEMS / COMMODITIES</div><div class="pill">MANUAL SIGNALS · NO ORDERS</div></div>
+<h1>GOLD QUANT AI ELITE 15M</h1><div class="sub">Kalshi · KXGOLD15M · Referencia de liquidación: Pyth Gold</div>
+<section class="panel">
+ <div class="top"><b>CONTRATO ACTIVO</b><span id="connection" class="pill">CONECTANDO…</span></div>
+ <div style="font-size:17px;font-weight:800;margin:12px 0" id="marketTitle">Buscando ventana Gold 15M…</div>
+ <div class="grid">
+  <div class="metric"><small>PRECIO OBJETIVO KALSHI</small><strong id="target">—</strong></div>
+  <div class="metric"><small>CIERRE DEL CONTRATO</small><strong id="close">—</strong></div>
+  <div class="metric"><small>YES BID / ASK</small><strong id="yes">—</strong></div>
+  <div class="metric"><small>NO BID / ASK</small><strong id="no">—</strong></div>
+ </div>
+ <div class="status" id="ticker">Ticker: —</div>
+</section>
+<section class="panel signal">
+ <div class="brand">PREDICCIÓN DEL MOTOR</div>
+ <div id="direction" class="dir wait">ESPERANDO DATOS</div>
+ <div id="reason" class="muted">Se necesitan lecturas suficientes del mercado.</div>
+ <div style="margin-top:15px"><b id="confidence">Confianza: —</b><div class="bar"><span id="confidenceBar"></span></div></div>
+ <div class="note" style="margin-top:12px">La confianza es una puntuación heurística interna basada en cambios de cotización del contrato; no es una probabilidad estadística ni una garantía de acierto.</div>
+ <div class="actions" style="justify-content:center"><button id="refresh">ACTUALIZAR AHORA</button><button class="secondary" id="reset">BORRAR ESTADÍSTICAS</button></div>
+</section>
+<section class="panel">
+ <b>ESTADÍSTICAS VERIFICADAS</b>
+ <div class="grid" style="margin-top:12px">
+  <div class="metric"><small>ACERTADOS</small><strong id="wins" class="up">0</strong></div>
+  <div class="metric"><small>FALLADOS</small><strong id="losses" class="down">0</strong></div>
+  <div class="metric"><small>EFECTIVIDAD</small><strong id="rate">—</strong></div>
+  <div class="metric"><small>SEÑALES CERRADAS</small><strong id="total">0</strong></div>
+ </div><div class="note" style="margin-top:10px">Solo se contabilizan señales emitidas por este navegador y contratos cuyo estado final se pueda comprobar. Los datos se guardan localmente en Safari.</div>
+</section>
+<section class="panel"><b>HISTORIAL DE SEÑALES</b><div style="overflow:auto;margin-top:8px"><table><thead><tr><th>Hora</th><th>Contrato</th><th>Señal</th><th>Conf.</th><th>Resultado</th></tr></thead><tbody id="history"><tr><td colspan="5" class="muted">Todavía no hay señales.</td></tr></tbody></table></div></section>
+<section class="panel"><b>ESTADO DEL SISTEMA</b><div id="status" class="status">Iniciando…</div><p class="note">Este panel consulta datos públicos de Kalshi. El navegador puede bloquear solicitudes por CORS o límites de API. No utiliza credenciales, no envía órdenes y no sustituye la fuente oficial de liquidación Pyth. La comparación final debe hacerse con las reglas y el resultado oficial de Kalshi.</p></section>
+</main>
+<script>
+const API='https://api.elections.kalshi.com/trade-api/v2', SERIES='KXGOLD15M';
+const KEY='gold_quant_elite_15m_v1';
+let market=null, samples=[], lastSignalTicker=null, busy=false;
+let db=JSON.parse(localStorage.getItem(KEY)||'{"signals":[]}');
+const $=id=>document.getElementById(id), fmt=v=>v==null?'—':(Number(v)*100).toFixed(1)+'¢';
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderStats()}
+function renderStats(){
+ const done=db.signals.filter(x=>x.result==='WIN'||x.result==='LOSS'),w=done.filter(x=>x.result==='WIN').length,l=done.length-w;
+ $('wins').textContent=w;$('losses').textContent=l;$('total').textContent=done.length;$('rate').textContent=done.length?(100*w/done.length).toFixed(1)+'%':'—';
+ $('history').innerHTML=db.signals.slice(-30).reverse().map(x=>`<tr><td>${new Date(x.time).toLocaleTimeString()}</td><td>${x.ticker}</td><td class="${x.side==='SUBE'?'up':'down'}">${x.side}</td><td>${x.conf}%</td><td>${x.result==='OPEN'?'ABIERTA':x.result==='WIN'?'ACIERTO':x.result==='LOSS'?'FALLO':'SIN SEÑAL'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Todavía no hay señales.</td></tr>';
+}
+function val(obj,...keys){for(const k of keys)if(obj?.[k]!=null)return obj[k];return null}
+function price(x){if(x==null)return null;let n=Number(x);return n>1?n/100:n}
+async function getJSON(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function loadMarket(){
+ const d=await getJSON(`${API}/markets?series_ticker=${SERIES}&status=open&limit=20`);
+ const arr=d.markets||[]; if(!arr.length)throw Error('Kalshi no devuelve contratos abiertos para '+SERIES);
+ arr.sort((a,b)=>new Date(a.close_time||a.expiration_time)-new Date(b.close_time||b.expiration_time));
+ market=arr[0];return market;
+}
+async function inspectSettlement(){
+ for(const s of db.signals.filter(x=>x.result==='OPEN')){
+  try{
+   const d=await getJSON(`${API}/markets/${encodeURIComponent(s.ticker)}`);
+   const m=d.market||{};
+   const status=(m.status||'').toLowerCase(), result=(m.result||'').toLowerCase();
+   if(status==='settled'||result==='yes'||result==='no'){
+    const actual=result==='yes'?'SUBE':result==='no'?'BAJA':null;
+    if(actual)s.result=actual===s.side?'WIN':'LOSS';
+   }
+  }catch(e){}
+ }
+ save();
+}
+function signal(){
+ if(samples.length<5)return {side:'NO OPERAR',conf:0,why:'Esperando cinco lecturas de cotización.'};
+ const recent=samples.slice(-5),first=recent[0],last=recent[4];
+ const p0=(first.yesBid+first.yesAsk)/2,p1=(last.yesBid+last.yesAsk)/2;
+ const delta=p1-p0, spread=last.yesAsk-last.yesBid;
+ const yesProb=(last.yesBid+last.yesAsk)/2;
+ const momentum=delta*100;
+ let side='NO OPERAR',conf=0,why='El mercado no muestra una ventaja clara.';
+ if(Math.abs(momentum)>=2.0 && spread<=0.16 && Math.abs(yesProb-.5)>=.04){
+  side=momentum>0?'SUBE':'BAJA';
+  conf=Math.min(89,60+Math.abs(momentum)*5+(spread<.06?8:0)+(Math.abs(yesProb-.5)*20));
+  why=`Probabilidad YES cambió ${(momentum>0?'+':'')+momentum.toFixed(1)} puntos en las últimas lecturas.`;
+ }
+ if(conf<80){side='NO OPERAR';why='La señal no alcanza el filtro de confianza 80.'}
+ return {side,conf:Math.round(conf),why};
+}
+function recordSignal(s){
+ if(s.side==='NO OPERAR'||lastSignalTicker===market.ticker)return;
+ const row={ticker:market.ticker,side:s.side,conf:s.conf,time:Date.now(),result:'OPEN'};
+ db.signals.push(row);lastSignalTicker=market.ticker;save();
+}
+async function update(){
+ if(busy)return;busy=true;
+ try{
+  const m=await loadMarket(),ticker=m.ticker;
+  const yesBid=price(val(m,'yes_bid_dollars','yes_bid')),yesAsk=price(val(m,'yes_ask_dollars','yes_ask'));
+  const noBid=price(val(m,'no_bid_dollars','no_bid')),noAsk=price(val(m,'no_ask_dollars','no_ask'));
+  const yb=yesBid??(yesAsk!=null?1-yesAsk:null),ya=yesAsk??(yesBid!=null?1-yesBid:null);
+  if(yb==null||ya==null)throw Error('Cotización YES incompleta; no se genera señal.');
+  samples.push({time:Date.now(),yesBid:yb,yesAsk:ya});samples=samples.slice(-12);
+  $('marketTitle').textContent=m.title||'Gold price up in next 15 mins?';
+  $('target').textContent=val(m,'floor_strike')!=null?'$'+Number(m.floor_strike).toLocaleString():val(m,'subtitle')||'Ver reglas';
+  $('close').textContent=new Date(m.close_time||m.expiration_time).toLocaleTimeString();
+  $('yes').textContent=fmt(yb)+' / '+fmt(ya);$('no').textContent=(noBid!=null?fmt(noBid):'—')+' / '+(noAsk!=null?fmt(noAsk):'—');
+  $('ticker').textContent='Ticker: '+ticker;
+  $('connection').textContent='CONECTADO';$('connection').style.color='var(--green)';
+  const s=signal();$('direction').textContent=s.side;$('direction').className='dir '+(s.side==='SUBE'?'up':s.side==='BAJA'?'down':'wait');
+  $('confidence').textContent='Confianza: '+(s.conf?s.conf+'%':'—');$('confidenceBar').style.width=s.conf+'%';$('reason').textContent=s.why;
+  recordSignal(s);await inspectSettlement();
+  $('status').textContent='Última actualización: '+new Date().toLocaleTimeString()+' · Lecturas: '+samples.length+' · Señal fija por contrato.';
+ }catch(e){
+  $('connection').textContent='SIN DATOS';$('connection').style.color='var(--red)';
+  $('direction').textContent='NO OPERAR';$('direction').className='dir wait';$('reason').textContent='No se pudo validar el mercado: '+e.message;
+  $('status').textContent='Error de conexión o datos: '+e.message+' · No se inventa señal.';
+ }finally{busy=false}
+}
+$('refresh').onclick=update;
+$('reset').onclick=()=>{if(confirm('¿Borrar todas las estadísticas guardadas en este navegador?')){db={signals:[]};samples=[];lastSignalTicker=null;save()}};
+renderStats();update();setInterval(update,15000);
+</script></body></html>
