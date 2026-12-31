@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>BTC QUANT AI ELITE 15M V1</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d2d;--panel2:#0b1725;--line:#263c55;--text:#e9f1fb;--muted:#91a6bf;--green:#19d69a;--red:#ff6275;--blue:#45a9ff;--yellow:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#081525,#050b14 65%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto;padding:16px 13px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:clamp(21px,4vw,32px);margin:0;font-weight:850;letter-spacing:-.5px}.sub{color:var(--muted);margin-top:5px}.pill{border:1px solid #176b55;color:var(--green);border-radius:30px;padding:7px 12px;font-weight:800;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.panel,.metric{background:linear-gradient(145deg,#122237,#0c1726);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 25px #0003}
+.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:clamp(19px,3vw,27px);margin-top:7px}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}
+.mainGrid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;margin-top:12px}.signal{min-height:250px;display:flex;flex-direction:column;justify-content:center;text-align:center;align-items:center}
+.signalWord{font-size:clamp(38px,7vw,64px);font-weight:900;letter-spacing:1px;margin:12px 0}.confidence{font-size:30px;font-weight:850}.bar{height:10px;background:#26394d;border-radius:20px;overflow:hidden;margin:9px 0 14px;width:100%}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#0ebc8c,#9be15d);width:0}
+h2{font-size:17px;margin:0 0 13px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{background:#0b1725;border:1px solid #243a53;border-radius:12px;padding:12px}.stat b{display:block;font-size:25px;margin-top:5px}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}button{background:#163454;color:var(--text);border:1px solid #376084;border-radius:11px;padding:11px 14px;font-weight:750;font-size:14px}button.danger{background:#3a1c2a;border-color:#713047}button:active{transform:scale(.98)}
+.indicators{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.indicator{padding:10px;background:#0b1725;border-radius:10px;border:1px solid #22364d}.indicator b{display:block;margin-top:5px;font-size:17px}
+canvas{width:100%;height:235px;background:#091421;border:1px solid #1f344b;border-radius:12px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:10px 7px;text-align:left;border-bottom:1px solid #26394d;white-space:nowrap}th{color:var(--muted);font-weight:650} .tableWrap{overflow-x:auto}
+.note{font-size:12px;line-height:1.6;color:var(--muted);margin-top:14px}.status{font-size:12px;color:var(--muted);margin-top:9px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.mainGrid,.two{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.indicators{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div><h1>₿ BTC QUANT AI ELITE 15M V1</h1><div class="sub">Predictor de cierre · Registro independiente de 100 contratos</div></div>
+ <div class="pill" id="livePill">● INICIANDO</div>
+</header>
+<section class="grid">
+ <div class="metric"><small>BTC-USD</small><strong id="price">—</strong><small id="change">Esperando datos</small></div>
+ <div class="metric"><small>Tendencia 15M</small><strong id="trend">—</strong><small>EMA 9 / 21 / 50</small></div>
+ <div class="metric"><small>Fuerza técnica</small><strong id="strength">—</strong><small>Escala interna 0–100</small></div>
+ <div class="metric"><small>Volumen relativo</small><strong id="volume">—</strong><small>Vs. promedio reciente</small></div>
+</section>
+<section class="mainGrid">
+ <div class="panel">
+  <h2>Gráfico BTC · velas de 1 minuto</h2>
+  <canvas id="chart" width="900" height="300"></canvas>
+  <div class="indicators" style="margin-top:10px">
+   <div class="indicator"><small>RSI (14)</small><b id="rsi">—</b></div>
+   <div class="indicator"><small>MACD</small><b id="macd">—</b></div>
+   <div class="indicator"><small>ATR aprox.</small><b id="atr">—</b></div>
+   <div class="indicator"><small>EMA 9 / 21 / 50</small><b id="emas" style="font-size:13px">—</b></div>
+   <div class="indicator"><small>Soporte</small><b id="support">—</b></div>
+   <div class="indicator"><small>Resistencia</small><b id="resistance">—</b></div>
+  </div>
+ </div>
+ <div class="panel signal">
+  <small class="muted">PREDICCIÓN DEL CICLO ACTUAL</small>
+  <div class="signalWord yellow" id="signal">ANALIZANDO</div>
+  <div class="confidence" id="confidence">—</div>
+  <div class="bar"><i id="confidenceBar"></i></div>
+  <div id="reason" class="muted">Reuniendo velas cerradas y confirmaciones.</div>
+  <div style="width:100%;text-align:left;margin-top:18px;border-top:1px solid var(--line);padding-top:13px">
+   <div><small class="muted">Contrato local estimado</small><b id="contract" style="display:block;margin-top:4px">—</b></div>
+   <div style="margin-top:10px"><small class="muted">Predicción bloqueada para evaluación</small><b id="locked" style="display:block;margin-top:4px">Aún sin señal válida</b></div>
+   <div class="status" id="dataStatus">Conectando con Coinbase…</div>
+  </div>
+ </div>
+</section>
+<section class="panel" style="margin-top:12px">
+ <h2>Registro de resultados · últimos 100 contratos</h2>
+ <div class="stats">
+  <div class="stat"><small>ACIERTOS</small><b class="green" id="wins">0</b></div>
+  <div class="stat"><small>FALLOS</small><b class="red" id="losses">0</b></div>
+  <div class="stat"><small>EFECTIVIDAD</small><b id="accuracy">—</b></div>
+  <div class="stat"><small>SEÑALES</small><b id="total">0</b></div>
+ </div>
+ <div class="buttons">
+  <button id="refresh">↻ Actualizar ahora</button>
+  <button id="export">⇩ Exportar CSV</button>
+  <button class="danger" id="clear">Borrar historial</button>
+ </div>
+ <div class="status" id="statsNote">Los pendientes no cuentan como acierto ni fallo.</div>
+ <div class="tableWrap" style="margin-top:10px">
+  <table><thead><tr><th>Hora (ET)</th><th>Contrato</th><th>Señal</th><th>Conf.</th><th>Precio señal</th><th>Cierre ref.</th><th>Resultado</th></tr></thead><tbody id="history"><tr><td colspan="7" class="muted">Todavía no hay señales guardadas.</td></tr></tbody></table>
+ </div>
+</section>
+<section class="two">
+ <div class="panel"><h2>Confirmaciones del análisis</h2><div id="checks" class="muted">Esperando datos…</div></div>
+ <div class="panel"><h2>Cómo aprende el registro</h2><div class="muted" style="line-height:1.7">Cada ciclo guarda una sola predicción válida para que el historial no cuente varias señales del mismo contrato. Al terminar los 15 minutos compara el precio de referencia de Coinbase al emitir la señal con el último precio disponible del ciclo. Conserva como máximo 100 registros y permite exportarlos a CSV.</div></div>
+</section>
+<p class="note">Fuente de precios: Coinbase Exchange (BTC-USD), velas de 1 minuto. La efectividad mostrada es una prueba de referencia con Coinbase y NO representa necesariamente la liquidación oficial de Kalshi. El acceso directo puede fallar por red, límites o CORS; el bot no inventará datos ni señales. La confianza es una puntuación heurística, no una probabilidad estadística garantizada. Solo señales manuales; no envía órdenes.</p>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const KEY='btc_quant_ai_elite_15m_v1_history';
+const API='https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=60';
+const MAX=100, REFRESH_MS=20000, MIN_CONF=72, MIN_VOTES=3;
+let candles=[],lastMetrics=null,fetching=false;
+let history=loadHistory(),activeCycle=null;
+function loadHistory(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x.slice(0,MAX):[]}catch(e){return[]}}
+function saveHistory(){try{localStorage.setItem(KEY,JSON.stringify(history.slice(0,MAX)))}catch(e){$('dataStatus').textContent='No se pudo guardar localmente (almacenamiento Safari).'}}
+function fmt(n,d=2){return Number.isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—'}
+function etTime(ms){return new Date(ms).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'America/New_York'})}
+function cycleStart(ms){return Math.floor(ms/900000)*900000}
+function ema(vals,p){if(!vals.length)return NaN;let k=2/(p+1),v=vals[0];for(let i=1;i<vals.length;i++)v=vals[i]*k+v*(1-k);return v}
+function rsi(vals,p=14){if(vals.length<=p)return 50;let up=0,dn=0;for(let i=vals.length-p;i<vals.length;i++){let x=vals[i]-vals[i-1];if(x>0)up+=x;else dn-=x}if(dn===0)return 100;return 100-100/(1+(up/p)/(dn/p))}
+function calc(vals,rows){
+ const e9=ema(vals.slice(-100),9),e21=ema(vals.slice(-120),21),e50=ema(vals.slice(-180),50);
+ const rv=rsi(vals,14);
+ const fast=ema(vals.slice(-100),12),slow=ema(vals.slice(-100),26),mac=fast-slow;
+ const sig=ema(vals.slice(-80).map((_,i)=>ema(vals.slice(0,vals.length-79+i+1),12)-ema(vals.slice(0,vals.length-79+i+1),26)),9);
+ const trs=[];for(let i=Math.max(1,rows.length-15);i<rows.length;i++){const c=rows[i],prev=rows[i-1][4];trs.push(Math.max(c[2]-c[3],Math.abs(c[2]-prev),Math.abs(c[3]-prev)))}
+ const atr=trs.reduce((a,b)=>a+b,0)/(trs.length||1);
+ const recent=rows.slice(-10),base=rows.slice(-60,-10);
+ const avgVol=base.reduce((a,b)=>a+b[5],0)/(base.length||1),vol=recent.reduce((a,b)=>a+b[5],0)/(recent.length||1);
+ const relVol=avgVol?vol/avgVol:0;
+ const support=Math.min(...rows.slice(-30).map(x=>x[3])),resistance=Math.max(...rows.slice(-30).map(x=>x[2]));
+ const macdHist=mac-(Number.isFinite(sig)?sig:0);
+ let votes=0,up=0,down=0;
+ const add=(condition,dir)=>{if(condition){votes++;if(dir==='up')up++;else down++}};
+ add(e9>e21&&e21>e50,'up');add(e9<e21&&e21<e50,'down');
+ add(vals.at(-1)>e21,'up');add(vals.at(-1)<e21,'down');
+ add(macdHist>0,'up');add(macdHist<0,'down');
+ add(rv>53&&rv<74,'up');add(rv<47&&rv>26,'down');
+ add(vals.at(-1)>vals.at(-6),'up');add(vals.at(-1)<vals.at(-6),'down');
+ const direction=up>down?'UP':down>up?'DOWN':'WAIT';
+ const agreement=Math.max(up,down),confidence=Math.min(94,Math.round(48+agreement*7+Math.min(relVol,1.5)*5-Math.max(0,Math.abs(rv-50)-22)*.35));
+ const trend=e9>e21&&e21>e50?'ALCISTA':e9<e21&&e21<e50?'BAJISTA':'MIXTA';
+ const strength=Math.min(100,Math.round(agreement*15+Math.min(relVol,1.5)*15+Math.min(Math.abs(macdHist)/(atr||1)*10,25)));
+ return {e9,e21,e50,rv,mac,macdHist,atr,relVol,support,resistance,up,down,votes,agreement,direction,confidence,trend,strength};
+}
+function draw(rows){const c=$('chart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);if(!rows.length)return;const data=rows.slice(-75),lo=Math.min(...data.map(x=>x[3])),hi=Math.max(...data.map(x=>x[2])),pad=(hi-lo)*.12||1,min=lo-pad,max=hi+pad;ctx.strokeStyle='#1c3045';ctx.lineWidth=1;for(let i=1;i<5;i++){let y=i*h/5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}const xstep=w/data.length;data.forEach((d,i)=>{let x=i*xstep+xstep/2,oy=(max-d[1])/(max-min)*h,cy=(max-d[4])/(max-min)*h,hy=(max-d[2])/(max-min)*h,ly=(max-d[3])/(max-min)*h;let up=d[4]>=d[1];ctx.strokeStyle=up?'#19d69a':'#ff6275';ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x,hy);ctx.lineTo(x,ly);ctx.stroke();let top=Math.min(oy,cy),bh=Math.max(2,Math.abs(cy-oy));ctx.fillRect(x-xstep*.28,top,xstep*.56,bh)});}
+function renderMetrics(m,rows){const price=rows.at(-1)[4];$('price').textContent='$'+fmt(price);$('trend').textContent=m.trend;$('trend').className=m.trend==='ALCISTA'?'green':m.trend==='BAJISTA'?'red':'yellow';$('strength').textContent=m.strength+'/100';$('volume').textContent=fmt(m.relVol,2)+'×';$('rsi').textContent=fmt(m.rv);$('macd').textContent=fmt(m.mac,4);$('atr').textContent='$'+fmt(m.atr);$('emas').textContent=fmt(m.e9,1)+' / '+fmt(m.e21,1)+' / '+fmt(m.e50,1);$('support').textContent='$'+fmt(m.support);$('resistance').textContent='$'+fmt(m.resistance);draw(rows);
+ const checks=[['EMA 9/21/50 alineadas',m.trend!=='MIXTA'],['RSI con impulso no extremo',m.rv>53&&m.rv<74||m.rv<47&&m.rv>26],['MACD con dirección',Math.abs(m.macdHist)>0],['Volumen suficiente',m.relVol>=.65],['Precio lejos de rango neutral',Math.abs(price-m.e21)>m.atr*.08]];
+ $('checks').innerHTML=checks.map(([t,ok])=>`<div style="padding:5px 0"><span class="${ok?'green':'yellow'}">${ok?'✓':'•'}</span> ${t}</div>`).join('');
+}
+function updateSignal(m,rows,now){const start=cycleStart(now),end=start+900000,price=rows.at(-1)[4];
+ // Resolver ciclos anteriores usando el cierre de la última vela de 1m disponible dentro del ciclo.
+ let changed=false;
+ history.forEach(x=>{if(x.status==='PENDIENTE'&&now>=x.end){const finalCandle=rows.find(c=>c[0]*1000===x.end-60000);const close=finalCandle?finalCandle[4]:price;x.close=close;x.status=close===x.entry?'EMPATE':((close>x.entry)===(x.signal==='UP')?'ACIERTO':'FALLO');x.resolved=now;changed=true;}});
+ if(changed)saveHistory();
+ $('contract').textContent=etTime(start)+' – '+etTime(end)+' ET · KXBTC15M (estimado)';
+ const aligned=m.trend==='ALCISTA'&&m.direction==='UP'||m.trend==='BAJISTA'&&m.direction==='DOWN';
+ const volumeOk=m.relVol>=.65,signalOk=m.direction!=='WAIT'&&m.confidence>=MIN_CONF&&m.agreement>=MIN_VOTES&&aligned&&volumeOk;
+ let candidate=signalOk?m.direction:'WAIT';
+ if(!activeCycle||activeCycle.start!==start){
+   activeCycle=history.find(x=>x.start===start&&x.status==='PENDIENTE')||{start,end,signal:null,confidence:null,entry:null,status:'SIN SEÑAL',created:null,metrics:null};
+ }
+ if(!activeCycle.signal&&candidate!=='WAIT'){
+   activeCycle.signal=candidate;activeCycle.confidence=m.confidence;activeCycle.entry=price;activeCycle.created=now;activeCycle.status='PENDIENTE';
+   activeCycle.metrics={rsi:m.rv,macd:m.mac,relVol:m.relVol,trend:m.trend,strength:m.strength};
+   history.unshift(activeCycle);history=history.slice(0,MAX);saveHistory();
+ }
+ if(activeCycle.signal){
+  $('signal').textContent=activeCycle.signal==='UP'?'SUBE':'BAJA';$('signal').className='signalWord '+(activeCycle.signal==='UP'?'green':'red');
+  $('confidence').textContent=activeCycle.confidence+'%';$('confidenceBar').style.width=activeCycle.confidence+'%';
+  $('reason').textContent='Señal bloqueada para este ciclo; se sigue observando el precio.';
+  $('locked').textContent=activeCycle.signal+' · Entrada $'+fmt(activeCycle.entry)+' · '+activeCycle.confidence+'%';
+ }else{
+  $('signal').textContent='NO OPERAR';$('signal').className='signalWord yellow';$('confidence').textContent=m.confidence+'%';$('confidenceBar').style.width=m.confidence+'%';
+  $('reason').textContent='Filtros estrictos: requiere tendencia alineada, volumen ≥ 0.65× y confirmaciones suficientes.';
+  $('locked').textContent='Aún sin señal válida';
+ }
+ renderHistory();
+}
+function renderHistory(){let wins=history.filter(x=>x.status==='ACIERTO').length,loss=history.filter(x=>x.status==='FALLO').length,done=wins+loss;$('wins').textContent=wins;$('losses').textContent=loss;$('accuracy').textContent=done?(wins/done*100).toFixed(1)+'%':'—';$('total').textContent=history.length;
+ $('history').innerHTML=history.length?history.map(x=>`<tr><td>${x.created?etTime(x.created):etTime(x.start)}</td><td>${etTime(x.start)}–${etTime(x.end)}</td><td class="${x.signal==='UP'?'green':'red'}">${x.signal||'—'}</td><td>${x.confidence??'—'}%</td><td>${x.entry?'$'+fmt(x.entry):'—'}</td><td>${x.close?'$'+fmt(x.close):'—'}</td><td class="${x.status==='ACIERTO'?'green':x.status==='FALLO'?'red':'yellow'}">${x.status}</td></tr>`).join(''):'<tr><td colspan="7" class="muted">Todavía no hay señales guardadas.</td></tr>';
+}
+async function refresh(){if(fetching)return;fetching=true;$('livePill').textContent='● ACTUALIZANDO';try{const r=await fetch(API,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();const now=Date.now();candles=raw.filter(x=>x[0]*1000<Math.floor(now/60000)*60000).sort((a,b)=>a[0]-b[0]);if(candles.length<60)throw new Error('No hay suficientes velas cerradas');const closes=candles.map(x=>x[4]);const m=calc(closes,candles);lastMetrics=m;renderMetrics(m,candles);updateSignal(m,candles,now);$('dataStatus').textContent='Datos actualizados · '+candles.length+' velas cerradas · Coinbase';$('livePill').textContent='● LIVE';$('livePill').style.color='var(--green)';}
+ catch(e){$('livePill').textContent='● SIN DATOS';$('livePill').style.color='var(--red)';$('dataStatus').textContent='Error de datos: '+e.message+'. No se genera señal sin datos válidos.';}
+ finally{fetching=false}}
+$('refresh').addEventListener('click',refresh);
+$('clear').addEventListener('click',()=>{if(confirm('¿Borrar los 100 registros guardados de este bot?')){history=[];localStorage.removeItem(KEY);activeCycle=null;renderHistory();$('locked').textContent='Historial borrado';}});
+$('export').addEventListener('click',()=>{const cols=['start','end','signal','confidence','entry','close','status','created','resolved'];const lines=[cols.join(','),...history.map(x=>cols.map(k=>JSON.stringify(x[k]??'')).join(','))];const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='BTC_QUANT_AI_ELITE_15M_historial.csv';a.click();URL.revokeObjectURL(url)});
+renderHistory();refresh();setInterval(refresh,REFRESH_MS);
+})();
+</script>
+</body></html>
