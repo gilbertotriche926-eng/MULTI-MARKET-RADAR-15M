@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050d18">
+<title>BTC · Gráfica profesional 15M</title>
+<style>
+:root{color-scheme:dark;--bg:#050d18;--panel:#071321;--grid:#14283a;--muted:#8da3b8;--text:#eaf3fc;--green:#00df9a;--red:#ff4d5e;--blue:#159bff;--orange:#ff9b24;--purple:#c13cff;--yellow:#ffd52a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1500px;margin:auto;padding:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 4px 12px}
+.brand{font-weight:800;font-size:clamp(18px,3vw,27px)}.legend{display:flex;gap:14px;flex-wrap:wrap;color:#dce9f5;font-size:13px}
+.legend b{font-weight:700}.blue{color:var(--blue)}.orange{color:var(--orange)}.purple{color:var(--purple)}
+.status{font-size:12px;color:var(--muted);padding:6px 10px;border:1px solid #25415a;border-radius:20px}
+#chart{width:100%;height:min(60vh,570px);min-height:350px;display:block;background:#06111e;border:1px solid #1b334a;border-radius:12px}
+.indicators{display:grid;gap:7px;margin-top:8px}.pane{position:relative;background:#06111e;border:1px solid #1b334a;border-radius:10px;overflow:hidden}
+.pane canvas{width:100%;height:100%;display:block}.rsi{height:100px}.macd{height:115px}.adx{height:82px}
+.foot{font-size:11px;color:#7890a7;padding:8px 3px}
+@media(max-width:600px){main{padding:6px}.legend{gap:8px;font-size:11px}#chart{height:48vh;min-height:300px}.rsi{height:85px}.macd{height:95px}.adx{height:70px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top">
+  <div class="brand">₿ BTC/USD · 15 Min</div>
+  <div class="legend"><span class="blue">● EMA 5</span><span class="orange">● EMA 10</span><span class="purple">● EMA 21</span></div>
+  <div class="status" id="status">Conectando con Coinbase…</div>
+ </div>
+ <canvas id="chart"></canvas>
+ <div class="indicators">
+  <div class="pane rsi"><canvas id="rsi"></canvas></div>
+  <div class="pane macd"><canvas id="macd"></canvas></div>
+  <div class="pane adx"><canvas id="adx"></canvas></div>
+ </div>
+ <div class="foot">Datos públicos de Coinbase · Actualización automática cada 30 s · Los niveles se calculan con las velas recibidas. No son predicciones ni garantías.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), C={green:'#00df9a',red:'#ff4d5e',blue:'#159bff',orange:'#ff9b24',purple:'#c13cff',yellow:'#ffd52a',grid:'#14283a',muted:'#8da3b8',text:'#eaf3fc'};
+let candles=[];
+function ema(a,p){let k=2/(p+1),out=[],v=null;a.forEach(x=>{v=v===null?x:v+k*(x-v);out.push(v)});return out}
+function rsi(a,p=14){let out=Array(a.length).fill(null),g=0,l=0;for(let i=1;i<a.length;i++){let d=a[i]-a[i-1];if(i<=p){g+=Math.max(d,0);l+=Math.max(-d,0);if(i===p){g/=p;l/=p;out[i]=l===0?100:100-100/(1+g/l)}}else{g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p;out[i]=l===0?100:100-100/(1+g/l)}}return out}
+function macd(a){let e12=ema(a,12),e26=ema(a,26),m=a.map((_,i)=>e12[i]-e26[i]),s=ema(m,9);return {m,s,h:m.map((v,i)=>v-s[i])}}
+function adxCalc(d,p=14){let tr=[],plus=[],minus=[];for(let i=0;i<d.length;i++){if(!i){tr.push(0);plus.push(0);minus.push(0);continue}let x=d[i],q=d[i-1];tr.push(Math.max(x.h-x.l,Math.abs(x.h-q.c),Math.abs(x.l-q.c)));let up=x.h-q.h,down=q.l-x.l;plus.push(up>down&&up>0?up:0);minus.push(down>up&&down>0?down:0)}let smooth=a=>a.map((_,i)=>i<p?null:a.slice(i-p+1,i+1).reduce((s,v)=>s+v,0));let t=smooth(tr),u=smooth(plus),v=smooth(minus),dx=d.map((_,i)=>{if(!t[i])return null;let a=100*u[i]/t[i],b=100*v[i]/t[i];return 100*Math.abs(a-b)/(a+b||1)}),out=Array(d.length).fill(null);for(let i=0;i<d.length;i++)if(i>=2*p-1){let z=dx.slice(i-p+1,i+1).filter(x=>x!==null);if(z.length)out[i]=z.reduce((s,x)=>s+x,0)/z.length}return out}
+function sizeCanvas(cv,h){let w=cv.clientWidth,ratio=window.devicePixelRatio||1;cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio);let x=cv.getContext('2d');x.setTransform(ratio,0,0,ratio,0,0);return {x,w,h}}
+function line(ctx,arr,xx,yy,color,width=1.7){ctx.beginPath();let started=false;arr.forEach((v,i)=>{if(v==null||!Number.isFinite(v)){started=false;return}let X=xx(i),Y=yy(v);if(!started){ctx.moveTo(X,Y);started=true}else ctx.lineTo(X,Y)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function drawMain(){let cv=$('chart'),{x,w,h}=sizeCanvas(cv,cv.clientHeight),n=candles.length;if(!n)return;let left=8,right=78,top=12,bottom=32,pw=w-left-right,ph=h-top-bottom,lo=Math.min(...candles.map(d=>d.l)),hi=Math.max(...candles.map(d=>d.h)),pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;let X=i=>left+(i+.5)*pw/n,Y=v=>top+(hi-v)/(hi-lo)*ph;
+x.clearRect(0,0,w,h);x.fillStyle='#06111e';x.fillRect(0,0,w,h);
+for(let k=0;k<=5;k++){let y=top+k*ph/5;x.strokeStyle=C.grid;x.lineWidth=1;x.beginPath();x.moveTo(left,y);x.lineTo(w-right,y);x.stroke();let val=hi-k*(hi-lo)/5;x.fillStyle=C.muted;x.font='12px sans-serif';x.textAlign='left';x.fillText(val.toLocaleString('en-US',{maximumFractionDigits:0}),w-right+8,y+4)}
+for(let k=0;k<=6;k++){let xx=left+k*pw/6;x.strokeStyle=C.grid;x.beginPath();x.moveTo(xx,top);x.lineTo(xx,top+ph);x.stroke()}
+let width=Math.max(2,Math.min(9,pw/n*.65));candles.forEach((d,i)=>{let xx=X(i),up=d.c>=d.o,col=up?C.green:C.red;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1.2;x.beginPath();x.moveTo(xx,Y(d.h));x.lineTo(xx,Y(d.l));x.stroke();let y=Y(Math.max(d.o,d.c)),bh=Math.max(1,Math.abs(Y(d.o)-Y(d.c)));x.fillRect(xx-width/2,y,width,bh)});
+let closes=candles.map(d=>d.c);line(x,ema(closes,5),X,Y,C.blue,1.8);line(x,ema(closes,10),X,Y,C.orange,1.8);line(x,ema(closes,21),X,Y,C.purple,1.8);
+// Support/resistance: recent rolling extremes, not predictive
+let recent=candles.slice(-48),sup=Math.min(...recent.map(d=>d.l)),res=Math.max(...recent.map(d=>d.h));
+function level(v,color,label){let y=Y(v);x.strokeStyle=color;x.lineWidth=1.6;x.setLineDash([6,4]);x.beginPath();x.moveTo(left,y);x.lineTo(w-right,y);x.stroke();x.setLineDash([]);x.fillStyle=color;x.font='bold 12px sans-serif';x.textAlign='right';x.fillText(label+' '+v.toLocaleString('en-US',{maximumFractionDigits:1}),w-right-5,y-5)}
+level(res,C.red,'RES');level(sup,C.green,'SOP');
+let last=candles[n-1],ly=Y(last.c);x.strokeStyle='#20aaff';x.setLineDash([5,4]);x.beginPath();x.moveTo(left,ly);x.lineTo(w-right,ly);x.stroke();x.setLineDash([]);x.fillStyle='#159bff';x.fillRect(w-right+3,ly-11,right-6,22);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText(last.c.toLocaleString('en-US',{maximumFractionDigits:2}),w-right/2,ly+4);
+// volume
+let maxV=Math.max(...candles.map(d=>d.v));candles.forEach((d,i)=>{let xx=X(i),bh=(d.v/maxV)*ph*.13;x.fillStyle=d.c>=d.o?'#008b72':'#a52e43';x.globalAlpha=.8;x.fillRect(xx-width/2,top+ph-bh,width,bh)});x.globalAlpha=1;
+x.fillStyle=C.muted;x.font='11px sans-serif';x.textAlign='center';for(let k=0;k<=4;k++){let i=Math.min(n-1,Math.round(k*(n-1)/4)),dt=new Date(candles[i].t*1000);x.fillText(dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),X(i),h-9)}
+}
+function drawPane(id,title,arr,color,limits){let cv=$(id),{x,w,h}=sizeCanvas(cv,cv.clientHeight),n=arr.length,left=8,right=78,top=20,bottom=8,pw=w-left-right,ph=h-top-bottom;if(!n)return;x.clearRect(0,0,w,h);x.fillStyle='#06111e';x.fillRect(0,0,w,h);let vals=arr.filter(v=>v!=null&&Number.isFinite(v));if(!vals.length)return;let lo=limits?limits[0]:Math.min(...vals),hi=limits?limits[1]:Math.max(...vals);if(lo===hi){lo-=1;hi+=1}let X=i=>left+i*pw/Math.max(1,n-1),Y=v=>top+(hi-v)/(hi-lo)*ph;
+for(let k=0;k<3;k++){let y=top+k*ph/2;x.strokeStyle=C.grid;x.beginPath();x.moveTo(left,y);x.lineTo(w-right,y);x.stroke()}
+if(id==='rsi'){[30,50,70].forEach(v=>{let y=Y(v);x.strokeStyle='#604079';x.setLineDash([5,4]);x.beginPath();x.moveTo(left,y);x.lineTo(w-right,y);x.stroke();x.setLineDash([])})}
+if(id==='macd'){let zero=Y(0);x.strokeStyle='#5c7188';x.beginPath();x.moveTo(left,zero);x.lineTo(w-right,zero);x.stroke()}
+if(id==='macd'){let m=macd(candles.map(d=>d.c)),max=Math.max(...m.h.map(Math.abs),1),base=Y(0);m.h.forEach((v,i)=>{let xx=X(i),yy=Y(v);x.fillStyle=v>=0?C.green:C.red;x.fillRect(xx-2,Math.min(base,yy),4,Math.max(1,Math.abs(base-yy)))});line(x,m.m,X,Y,C.blue,1.7);line(x,m.s,X,Y,C.orange,1.7);x.fillStyle=C.text;x.font='bold 12px sans-serif';x.textAlign='left';x.fillText('MACD (12,26,9)',left,15)}
+else{line(x,arr,X,Y,color,2);x.fillStyle=C.text;x.font='bold 12px sans-serif';x.textAlign='left';x.fillText(title,left,15)}
+let last=vals[vals.length-1];x.fillStyle=color;x.font='bold 12px sans-serif';x.textAlign='right';x.fillText(last.toFixed(2),w-8,16)}
+function render(){drawMain();let closes=candles.map(d=>d.c);drawPane('rsi','RSI (14)',rsi(closes),C.purple,[0,100]);let m=macd(closes);drawPane('macd','MACD',m.m,C.blue);drawPane('adx','ADX (14)',adxCalc(candles),C.yellow,[0,60])}
+async function load(){try{let end=Math.floor(Date.now()/1000),start=end-300*900;let url=`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=900&start=${new Date(start*1000).toISOString()}&end=${new Date(end*1000).toISOString()}`;let r=await fetch(url,{headers:{'Accept':'application/json'}});if(!r.ok)throw Error('Coinbase HTTP '+r.status);let raw=await r.json();if(!Array.isArray(raw)||!raw.length)throw Error('Sin velas disponibles');candles=raw.map(a=>({t:a[0],l:a[1],h:a[2],o:a[3],c:a[4],v:a[5]})).sort((a,b)=>a.t-b.t).slice(-120);render();$('status').textContent='● LIVE · Coinbase · '+new Date().toLocaleTimeString()}catch(e){$('status').textContent='Error de datos · '+e.message}}
+window.addEventListener('resize',render);load();setInterval(load,30000);
+</script>
+</body></html>
