@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<title>COINBASE BTC LIVE CHART</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1a2b;--line:#20334b;--muted:#91a4bb;--text:#edf4ff;--green:#22c78a;--red:#ff647c;--blue:#54a8ff;--gold:#f4c66a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10243a 0,#07111f 55%);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.brand{font-weight:900;letter-spacing:1.2px;font-size:19px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px currentColor}.dot.on{background:var(--green)}.dot.off{background:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.card,.panel{background:linear-gradient(145deg,#102137,#0b1727);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 8px 25px #0002}
+.k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}.v{font-size:clamp(18px,3vw,25px);font-weight:800;margin-top:7px;font-variant-numeric:tabular-nums}.small{font-size:12px;color:var(--muted);margin-top:5px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.buttons{display:flex;gap:7px;flex-wrap:wrap}button{border:1px solid #29415e;background:#12243a;color:#cfe0f5;padding:9px 13px;border-radius:9px;font-weight:700;cursor:pointer}button.active{background:#174b73;border-color:#54a8ff;color:white}
+.panel{padding:12px;margin-bottom:12px}.charthead{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 10px;gap:8px;flex-wrap:wrap}.charttitle{font-weight:800}.legend{font-size:11px;color:var(--muted)}
+#chart{height:430px;width:100%}.indicators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ind{background:#0b1727;border:1px solid var(--line);border-radius:12px;padding:13px}.ind .v{font-size:19px}
+.trend{font-weight:900;letter-spacing:.7px}.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--gold)}
+.note{color:var(--muted);font-size:11px;line-height:1.5;margin:12px 2px}.foot{color:#71869e;font-size:11px;text-align:center;padding:12px}
+@media(max-width:700px){.wrap{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:350px}.indicators{grid-template-columns:1fr 1fr}.brand{font-size:16px}}
+@media(max-width:390px){.indicators{grid-template-columns:1fr 1fr}.v{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div><div class="brand">◈ COINBASE BTC LIVE</div><div class="sub">BTC-USD · Gráfica independiente · Datos públicos</div></div>
+  <div class="status"><span id="dot" class="dot"></span><span id="connection">CONECTANDO CON COINBASE…</span></div>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="k">Precio BTC</div><div class="v" id="price">—</div><div class="small" id="change">Esperando cotización</div></div>
+  <div class="card"><div class="k">Tendencia EMA 9 / 21</div><div class="v trend neutral" id="trend">—</div><div class="small" id="emaText">Calculando</div></div>
+  <div class="card"><div class="k">Máximo visible</div><div class="v" id="high">—</div><div class="small">Ventana cargada</div></div>
+  <div class="card"><div class="k">Mínimo visible</div><div class="v" id="low">—</div><div class="small">Ventana cargada</div></div>
+ </div>
+ <div class="panel">
+  <div class="toolbar">
+   <div class="buttons" id="timeButtons">
+    <button data-tf="60" class="active">1 MIN</button><button data-tf="300">5 MIN</button><button data-tf="900">15 MIN</button>
+   </div>
+   <div class="small" id="updated">Actualizando…</div>
+  </div>
+  <div class="charthead"><div class="charttitle">BTC-USD · Velas japonesas</div><div class="legend">EMA 9 <span style="color:#54a8ff">●</span> &nbsp; EMA 21 <span style="color:#f4c66a">●</span> &nbsp; EMA 50 <span style="color:#c58bff">●</span></div></div>
+  <div id="chart"></div>
+ </div>
+ <div class="indicators">
+  <div class="ind"><div class="k">RSI (14)</div><div class="v" id="rsi">—</div><div class="small" id="rsiState">Esperando velas</div></div>
+  <div class="ind"><div class="k">MACD (12, 26, 9)</div><div class="v" id="macd">—</div><div class="small" id="macdState">Esperando velas</div></div>
+  <div class="ind"><div class="k">Volumen última vela</div><div class="v" id="volume">—</div><div class="small">BTC negociado</div></div>
+ </div>
+ <div class="note">La cotización se recibe por WebSocket público de Coinbase. Las velas históricas se cargan desde el servicio público de Coinbase Exchange. Los indicadores se calculan localmente. La vela en curso puede cambiar hasta su cierre; esto es una gráfica informativa, no una señal ni una garantía de dirección.</div>
+ <div class="foot">COINBASE BTC LIVE CHART · SIN CUENTAS · SIN CLAVES API · SIN ÓRDENES</div>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let tf=60,candles=[],socket=null,retry=0,lastPrice=null,chart,candleSeries,ema9Series,ema21Series,ema50Series,volumeSeries,ready=false;
+const chartEl=$('chart');
+function initChart(){
+ if(!window.LightweightCharts){$('connection').textContent='ERROR: NO CARGÓ LA GRÁFICA';return}
+ chart=LightweightCharts.createChart(chartEl,{width:chartEl.clientWidth,height:chartEl.clientHeight,layout:{background:{color:'#0b1727'},textColor:'#a9bad0'},grid:{vertLines:{color:'#14263a'},horzLines:{color:'#14263a'}},rightPriceScale:{borderColor:'#29415e'},timeScale:{borderColor:'#29415e',timeVisible:true,secondsVisible:false},crosshair:{mode:1}});
+ candleSeries=chart.addCandlestickSeries({upColor:'#22c78a',downColor:'#ff647c',borderUpColor:'#22c78a',borderDownColor:'#ff647c',wickUpColor:'#22c78a',wickDownColor:'#ff647c'});
+ ema9Series=chart.addLineSeries({color:'#54a8ff',lineWidth:2,priceLineVisible:false,lastValueVisible:true});
+ ema21Series=chart.addLineSeries({color:'#f4c66a',lineWidth:2,priceLineVisible:false,lastValueVisible:true});
+ ema50Series=chart.addLineSeries({color:'#c58bff',lineWidth:2,priceLineVisible:false,lastValueVisible:true});
+ volumeSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'volume',scaleMargins:{top:.82,bottom:0},priceLineVisible:false,lastValueVisible:false});
+ chart.priceScale('volume').applyOptions({scaleMargins:{top:.82,bottom:0}});
+ new ResizeObserver(()=>chart.applyOptions({width:chartEl.clientWidth,height:chartEl.clientHeight})).observe(chartEl);
+}
+function ema(values,period){let out=[],k=2/(period+1),v=null;values.forEach((x,i)=>{v=v===null?x:x*k+v*(1-k);out.push({time:candles[i].time,value:v})});return out}
+function rsiCalc(values,p=14){if(values.length<=p)return null;let gains=0,losses=0;for(let i=1;i<=p;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else losses-=d}let ag=gains/p,al=losses/p;for(let i=p+1;i<values.length;i++){let d=values[i]-values[i-1];ag=(ag*(p-1)+Math.max(d,0))/p;al=(al*(p-1)+Math.max(-d,0))/p}return al===0?100:100-100/(1+ag/al)}
+function calcMACD(values){if(values.length<35)return null;const e12=[],e26=[];let a=null,b=null;values.forEach(x=>{a=a===null?x:x*(2/13)+a*(11/13);b=b===null?x:x*(2/27)+b*(25/27);e12.push(a);e26.push(b)});const line=e12.map((x,i)=>x-e26[i]);let sig=null;line.forEach(x=>sig=sig===null?x:x*(2/10)+sig*(8/10));return {line:line[line.length-1],signal:sig,hist:line[line.length-1]-sig}}
+function renderIndicators(){
+ if(!candles.length)return;const closes=candles.map(c=>c.close),e9=ema(closes,9),e21=ema(closes,21),e50=ema(closes,50);
+ ema9Series.setData(e9);ema21Series.setData(e21);ema50Series.setData(e50);
+ const last=candles[candles.length-1],r=rsiCalc(closes),m=calcMACD(closes);
+ $('high').textContent='$'+fmt(Math.max(...candles.map(c=>c.high)));
+ $('low').textContent='$'+fmt(Math.min(...candles.map(c=>c.low)));
+ $('volume').textContent=last.volume.toFixed(4);
+ if(r!==null){$('rsi').textContent=r.toFixed(1);$('rsiState').textContent=r>=70?'Sobrecompra':r<=30?'Sobreventa':'Zona intermedia';}
+ if(m){$('macd').textContent=m.line.toFixed(2);$('macdState').textContent=(m.hist>=0?'Histograma positivo':'Histograma negativo')+' · Señal '+m.signal.toFixed(2)}
+ const a=e9[e9.length-1].value,b=e21[e21.length-1].value;
+ $('trend').textContent=a>b?'ALCISTA':a<b?'BAJISTA':'LATERAL';$('trend').className='v trend '+(a>b?'up':a<b?'down':'neutral');
+ $('emaText').textContent='EMA 9: '+fmt(a)+' · EMA 21: '+fmt(b);
+}
+function setPrice(p){lastPrice=p;$('price').textContent='$'+fmt(p);$('change').textContent='Último precio recibido · BTC-USD';}
+function updateLive(price,time){
+ if(!candles.length)return;
+ const sec=Math.floor(new Date(time).getTime()/1000),bucket=Math.floor(sec/tf)*tf;
+ let c=candles[candles.length-1];
+ if(bucket<c.time)return;
+ if(bucket>c.time){c={time:bucket,open:c.close,high:price,low:price,close:price,volume:0};candles.push(c);if(candles.length>280)candles.shift()}
+ else{c.high=Math.max(c.high,price);c.low=Math.min(c.low,price);c.close=price}
+ candleSeries.update({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close});
+ volumeSeries.update({time:c.time,value:c.volume,color:c.close>=c.open?'#22c78a88':'#ff647c88'});
+ renderIndicators();setPrice(price);$('updated').textContent='En vivo · '+new Date().toLocaleTimeString();
+}
+async function loadCandles(){
+ $('updated').textContent='Cargando velas…';
+ try{
+  const end=Math.floor(Date.now()/1000),start=end-tf*240;
+  const url=`https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=${tf}&start=${new Date(start*1000).toISOString()}&end=${new Date(end*1000).toISOString()}`;
+  const res=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!res.ok)throw new Error('Coinbase HTTP '+res.status);
+  const rows=await res.json();
+  candles=rows.map(x=>({time:x[0],low:+x[1],high:+x[2],open:+x[3],close:+x[4],volume:+x[5]})).sort((a,b)=>a.time-b.time);
+  if(!candles.length)throw new Error('Coinbase no devolvió velas');
+  candleSeries.setData(candles.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));
+  volumeSeries.setData(candles.map(c=>({time:c.time,value:c.volume,color:c.close>=c.open?'#22c78a88':'#ff647c88'})));
+  renderIndicators();chart.timeScale().fitContent();$('updated').textContent='Histórico cargado · '+new Date().toLocaleTimeString();
+  ready=true;
+ }catch(e){$('updated').textContent='No se pudo cargar histórico: '+e.message;$('connection').textContent='REVISAR CONEXIÓN / RECARGAR';}
+}
+function connect(){
+ try{
+  socket=new WebSocket('wss://ws-feed.exchange.coinbase.com');
+  socket.onopen=()=>{retry=0;$('dot').className='dot on';$('connection').textContent='CONECTADO · COINBASE';socket.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['ticker']}));};
+  socket.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.type==='ticker'&&d.product_id==='BTC-USD'&&d.price){updateLive(Number(d.price),d.time||new Date().toISOString())}}catch(_){}};
+  socket.onerror=()=>{$('dot').className='dot off';$('connection').textContent='ERROR DE CONEXIÓN';};
+  socket.onclose=()=>{$('dot').className='dot off';$('connection').textContent='DESCONECTADO · REINTENTANDO';setTimeout(connect,Math.min(15000,2000*Math.pow(2,retry++)));};
+ }catch(e){$('connection').textContent='NO SE PUDO ABRIR WEBSOCKET';setTimeout(connect,5000)}
+}
+document.querySelectorAll('[data-tf]').forEach(btn=>btn.addEventListener('click',async()=>{document.querySelectorAll('[data-tf]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');tf=Number(btn.dataset.tf);await loadCandles()}));
+initChart();loadCandles();connect();
+setInterval(()=>{if(ready)loadCandles()},120000);
+})();
+</script>
+</body>
+</html>
